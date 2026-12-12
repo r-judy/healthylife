@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HEALTHY LIFE</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#1e1e30;color:white;
+ font-family:monospace;padding:14px;
+}
+.game{
+ max-width:1160px;margin:auto;
+ background:#2d2d44;border:5px solid #6e6d92;
+ border-radius:14px;padding:14px;
+}
+h1{text-align:center;color:#ffdf82;letter-spacing:3px;margin:4px 0 10px}
+.stats{
+ display:flex;justify-content:space-between;
+ flex-wrap:wrap;gap:8px;
+ background:#1d1d33;padding:10px 12px;border-radius:10px;
+ font-size:13px;align-items:center;
+}
+.layout{
+ display:grid;grid-template-columns:0.88fr 1.22fr;
+ gap:12px;margin-top:10px;align-items:start;
+}
+.panel{padding:11px;border-radius:12px;min-height:410px}
+.character{
+ background:#c3b7a4;color:#2c2525;
+ text-align:center;display:flex;
+ flex-direction:column;justify-content:flex-start;gap:5px;
+}
+.screen-frame{
+ background:#242438;border:5px solid #484664;
+ border-radius:10px;padding:4px;margin:2px auto;
+ width:100%;max-width:290px;
+ box-shadow:inset 0 0 10px #00000088;
+}
+canvas#scene{
+ width:100%;height:155px;display:block;
+ border-radius:6px;image-rendering:pixelated;
+ cursor:pointer;
+}
+.bar{height:9px;background:#555;border-radius:10px;overflow:hidden;margin:2px 0}
+.fill{height:100%;background:#4cc980;width:100%;transition:.3s}
+.water-fill{height:100%;background:#38bdf8;width:60%;transition:.3s}
+.menu{background:#a83b3b}
+.blue{background:#31589c}
+.green{background:#2d6a4f}
+.purple{background:#5a3d82}
+button{
+ border:2px solid #25253d;border-radius:7px;
+ padding:6px 6px;background:#ffe19a;
+ color:#2c2530;font-weight:bold;cursor:pointer;
+ font-family:monospace;font-size:11px;
+}
+button:hover{filter:brightness(1.08)}
+button:disabled{opacity:.42;cursor:not-allowed}
+.buttons{
+ display:grid;grid-template-columns:1fr 1fr 1fr;
+ gap:5px;margin-top:4px;
+}
+h2{margin:0 0 8px;font-size:17px}
+h3{margin:4px 0;font-size:15px}
+.item{
+ background:#ffffff1e;border-radius:8px;
+ padding:9px;margin:7px 0;font-size:12px;
+}
+.item p{margin:4px 0}
+.item button{width:100%;margin-top:6px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.tabs button{flex:1;min-width:58px;padding:8px 4px}
+.log{
+ margin-top:12px;background:#141426;
+ padding:10px;border-radius:8px;
+ height:95px;overflow:auto;color:#bde4ff;
+ font-size:12px;line-height:1.45;
+}
+.mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.joystick-box{
+ display:flex;align-items:center;justify-content:center;gap:8px;
+ background:#00000022;padding:4px 6px;border-radius:8px;margin-top:2px;
+}
+.dpad{display:grid;grid-template-columns:26px 26px 26px;gap:2px}
+.dpad button{padding:3px 0;font-size:11px;border-width:2px}
+.select-screen{
+ position:fixed;inset:0;background:#19192bf2;
+ display:flex;align-items:center;justify-content:center;
+ z-index:20;padding:14px;overflow:auto;
+}
+.select-card{
+ background:#2f2f4a;border:5px solid #ffdf82;
+ border-radius:16px;padding:18px;max-width:560px;width:100%;
+ text-align:center;
+}
+.gender-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.gender-btn{
+ background:#3c3c5e;border:4px solid #6e6d92;
+ border-radius:12px;padding:10px;color:white;cursor:pointer;
+}
+.gender-btn.active{border-color:#ffdf82;background:#4c4c78}
+.gender-btn canvas{width:80px;height:80px;image-rendering:pixelated;display:block;margin:0 auto 4px;border-radius:8px;border:2px solid #ffffff33}
+.custom-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;text-align:left;font-size:12px}
+.custom-grid select, .name-input{
+ width:100%;padding:7px;border-radius:8px;border:3px solid #25253d;
+ font-family:monospace;font-size:13px;font-weight:bold;background:#fff;color:#222;
+}
+.loading{
+ position:fixed;inset:0;background:#141426f2;
+ display:none;align-items:center;justify-content:center;
+ flex-direction:column;z-index:15;text-align:center;
+}
+.blackout{
+ position:fixed;inset:0;background:#05050a;
+ display:none;align-items:center;justify-content:center;
+ flex-direction:column;z-index:25;text-align:center;color:#fff;
+}
+.modal{
+ position:fixed;inset:0;background:#0f0f1ee8;
+ display:none;align-items:center;justify-content:center;
+ z-index:22;padding:14px;
+}
+.modal-box{
+ background:#2b2b45;border:4px solid #ffdf82;border-radius:14px;
+ padding:16px;max-width:440px;width:100%;max-height:88vh;overflow:auto;
+}
+#location{color:#ffe19a;font-weight:bold}
+.badge{
+ display:inline-block;background:#00000044;padding:3px 8px;
+ border-radius:999px;font-size:11px;margin:2px;
+}
+@media(max-width:740px){
+ .layout{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- 캐릭터 선택 및 커스터마이징 화면 -->
+<div class="select-screen" id="selectScreen">
+ <div class="select-card">
+  <h2 id="selectTitle" style="color:#ffdf82;font-size:21px">🌟 HEALTHY LIFE 캐릭터 설정</h2>
+  <p id="selectSub" style="font-size:12px;color:#d6d6f5">씨드머니 1,000코인으로 건강한 하루를 시작해요!</p>
+  <div class="gender-choices">
+   <div class="gender-btn active" id="pickF" onclick="pickGender('F')">
+    <canvas id="previewF" width="80" height="80"></canvas>
+    <div style="font-size:14px;font-weight:bold;color:#ffafcc">👧 여자 캐릭터</div>
+   </div>
+   <div class="gender-btn" id="pickM" onclick="pickGender('M')">
+    <canvas id="previewM" width="80" height="80"></canvas>
+    <div style="font-size:14px;font-weight:bold;color:#90e0ef">👦 남자 캐릭터</div>
+   </div>
+  </div>
+  <input class="name-input" id="charNameInput" maxlength="10" placeholder="캐릭터 이름 입력 (예: 하린이)" value="하린이">
+  <div class="custom-grid">
+   <div>
+    <label>🎨 피부색</label>
+    <select id="skinSelect" onchange="updateCustomPreview()">
+     <option value="#ffcdb2">밝은 살구빛</option>
+     <option value="#f4cbb2">자연스러운 베이지</option>
+     <option value="#e0a96d">건강한 태닝 피부</option>
+     <option value="#8d5524">짙은 브라운 피부</option>
+    </select>
+   </div>
+   <div>
+    <label>💇 머리모양</label>
+    <select id="hairSelect" onchange="updateCustomPreview()">
+     <option value="0">기본 스타일</option>
+     <option value="1">단발/웨이브 헤어</option>
+     <option value="2">스포티 묶음/투블럭</option>
+     <option value="3">긴 생머리/볼륨 헤어</option>
+    </select>
+   </div>
+   <div>
+    <label>👕 의상 테마</label>
+    <select id="outfitSelect" onchange="updateCustomPreview()">
+     <option value="0">파스텔 데일리룩</option>
+     <option value="1">레드 트레이닝복</option>
+     <option value="2">에메랄드 캐주얼</option>
+     <option value="3">화이트 셔츠룩</option>
+     <option value="4">골드 스페셜 재킷</option>
+    </select>
+   </div>
+   <div>
+    <label>👓 안경 / 선글라스</label>
+    <select id="glassesSelect" onchange="updateCustomPreview()">
+     <option value="none">안경 없음</option>
+     <option value="round">동글이 안경</option>
+     <option value="square">지적인 뿔테안경</option>
+     <option value="sun">멋쟁이 선글라스</option>
+    </select>
+   </div>
+  </div>
+  <button style="width:100%;font-size:15px;padding:12px;margin-top:8px" onclick="startGame()">✨ 이 캐릭터로 시작하기!</button>
+ </div>
+</div>
+
+<!-- 이동 로딩 오버레이 -->
+<div class="loading" id="loading">
+ <div style="font-size:46px">🏃‍♂️💨</div>
+ <h2 id="loadingText" style="color:#ffdf82;margin-top:10px">이동 중...</h2>
+ <p style="font-size:12px;color:#bde4ff">잠시만 기다려 주세요...</p>
+</div>
+
+<!-- 화장실 / 욕조 씻기 검은 화면 연출 -->
+<div class="blackout" id="blackout">
+ <div id="blackoutIcon" style="font-size:52px;margin-bottom:10px">🛁</div>
+ <h2 id="blackoutTitle" style="color:#ffdf82">따뜻한 물로 씻는 중...</h2>
+ <p id="blackoutDesc" style="font-size:13px;color:#cbd5e1">잠시 후 상쾌해진 모습으로 돌아옵니다.</p>
+</div>
+
+<!-- 범용 모달 (스마트폰 / 게임맵 / 블록 미니게임) -->
+<div class="modal" id="modal">
+ <div class="modal-box" id="modalBox"></div>
+</div>
+
+<div class="game">
+<h1>🌟 HEALTHY LIFE 🌟</h1>
+<div class="stats">
+ <span>📅 <b id="day">1</b>일차</span>
+ <span id="seasonBadge" style="color:#ffafcc;font-weight:bold">🌸 봄 (1일차)</span>
+ <span id="timeBadge" style="color:#fde047;font-weight:bold">☀️ 08:00 (아침)</span>
+ <span>❤️ 체력 <b id="health">100</b>%</span>
+ <span>⚖️ 몸무게 <b id="weight">52.0</b>kg</span>
+ <span>🪙 코인 <b id="coins">1000</b></span>
+ <span>⭐ 레벨 <b id="level">1</b></span>
+ <div style="display:flex;gap:5px;flex-wrap:wrap">
+  <button style="padding:5px 8px;font-size:11px" onclick="openMap()">🗺️ 게임맵</button>
+  <button style="padding:5px 8px;font-size:11px" onclick="openPhone()">📱 스마트폰</button>
+  <button style="padding:5px 8px;font-size:11px" onclick="openOfficialDocs()">📜 공식확인서</button>
+  <button style="padding:5px 8px;font-size:11px" onclick="openSelect()">👕 외모/안경</button>
+ </div>
+</div>
+
+<div class="layout">
+<section class="panel character">
+ <div>
+  <h3 id="charTitle">👧 하린이 (14세)</h3>
+  <div id="location">📍 우리 집</div>
+  <div class="screen-frame">
+   <canvas id="scene" width="160" height="110" onclick="handleCanvasClick(event)" title="화면을 클릭하거나 방향키/조이스틱으로 이동하세요!"></canvas>
+  </div>
+  <div>
+   <span class="badge" id="todayCalBadge">섭취: 0 kcal (0 J)</span>
+   <span class="badge" id="burnCalBadge">소모: 0 kcal (0 J)</span>
+   <span class="badge" id="houseJobStat">🏠 원룸 / 🎒 학생</span>
+  </div>
+ </div>
+
+ <div style="margin:4px 0">
+  <div style="font-size:11px;font-weight:bold">❤️ 체력 게이지</div>
+  <div class="bar"><div class="fill" id="healthBar"></div></div>
+  <div style="font-size:11px;font-weight:bold">💧 수분 게이지 (<span id="waterText">60</span>%)</div>
+  <div class="bar"><div class="water-fill" id="waterBar"></div></div>
+ </div>
+
+ <div class="joystick-box">
+  <div class="dpad">
+   <div></div>
+   <button onclick="nudgeChar(0,-4)">▲</button>
+   <div></div>
+   <button onclick="nudgeChar(-5,0)">◀</button>
+   <button onclick="nudgeChar(0,4)">▼</button>
+   <button onclick="nudgeChar(5,0)">▶</button>
+  </div>
+  <div style="font-size:11px;text-align:left;line-height:1.4">
+   <b>🎮 자유 이동</b><br>
+   방향키(↑↓←→) / 클릭<br>
+   집 오른쪽 문 → 거리!
+  </div>
+ </div>
+
+ <div class="buttons">
+  <button onclick="go('집')">🏠 집으로</button>
+  <button onclick="drinkWater()">💧 물 마시기</button>
+  <button onclick="goBathroom()">🚽 화장실</button>
+  <button onclick="takeBath()">🛁 씻기</button>
+  <button onclick="renderDatingPanel()">💕 연애/데이트</button>
+  <button onclick="resetDay()">🌙 하루 마감</button>
+ </div>
+</section>
+
+<section class="panel menu" id="rightPanel">
+ <h2 id="menuTitle">🏠 우리 집</h2>
+ <div class="tabs">
+  <button onclick="showTab('home')">🏠 집/컴퓨터</button>
+  <button onclick="showTab('food')">🍱 먹기</button>
+  <button onclick="showTab('exercise')">🏋️ 운동</button>
+  <button onclick="showTab('job')">💼 알바</button>
+  <button onclick="showTab('formula')">📐 공식</button>
+  <button onclick="showTab('place')">📍 장소</button>
+ </div>
+ <div id="content"></div>
+</section>
+</div>
+
+<div class="log" id="log">🌟 HEALTHY LIFE에 오신 것을 환영합니다! 집 오른쪽 문 밖으로 나가면 거리로 이어져요!</div>
+</div>
+
+<script>
+const KCAL_TO_J = 4184;
+const SEASONS = [
+ { name:'봄', icon:'🌸', color:'#ffafcc', sky:'#90dbf4', ground:'#70e000', water:'#48cae4' },
+ { name:'여름', icon:'☀️', color:'#fde047', sky:'#4cc9f0', ground:'#38b000', water:'#0096c7' },
+ { name:'가을', icon:'🍁', color:'#fb923c', sky:'#f4a261', ground:'#d97706', water:'#3a86ff' },
+ { name:'겨울', icon:'❄️', color:'#bae6fd', sky:'#cbd5e1', ground:'#f1f5f9', water:'#bae6fd' }
+];
+
+let game={
+ started:false,
+ gender:'F',name:'하린이',age:14,
+ skin:'#ffcdb2',hairStyle:0,outfitIdx:0,glasses:'none',
+ health:100,water:60,weight:52.0,coins:1000,level:1,
+ eatenKcal:0,eatenJ:0,burnedJ:0,burnedKcal:0,
+ totalExerciseJ:0,totalExerciseKcal:0,
+ totalFoodKcal:0,totalFoodJ:0,
+ location:"집",day:1,seasonIdx:0,seasonDay:1,timeMinutes:480,
+ unlockedFood:1,unlockedExercise:1,
+ jobDone:0,upgrades:0,
+ actionState:'idle',actionTimer:0,
+ currentFoodIdx:0,currentJobType:null,
+ charX:80,charY:66,walkDir:1,camX:0,
+ tvOn:true,tvChannel:0,
+ houseTier:0,interiorIdx:0,
+ employedJob:null,
+ pet:null,
+ plant:null,
+ partner:null
+};
+
+const STREET_BUILDINGS = [
+ {x:36, name:'집', label:'우리 집', color:'#e07a5f'},
+ {x:108, name:'편의점', label:'편의점', color:'#2b9348'},
+ {x:180, name:'헬스장', label:'헬스장', color:'#3a86ff'},
+ {x:252, name:'수영장', label:'수영장', color:'#00b4d8'},
+ {x:324, name:'공원', label:'호수공원', color:'#52b788'},
+ {x:396, name:'공항', label:'공항·항구', color:'#8338ec'},
+ {x:452, name:'회사', label:'오피스', color:'#495057'}
+];
+
+const STREET_NPCS = [
+ {x:65, y:62, dir:1, speed:0.22, shirt:'#ff595e', hair:'#2b2d42', skin:'#ffcdb2'},
+ {x:150, y:65, dir:-1, speed:0.18, shirt:'#1982c4', hair:'#6f4518', skin:'#f4cbb2'},
+ {x:230, y:61, dir:1, speed:0.25, shirt:'#8ac926', hair:'#1d1e2c', skin:'#e0a96d'},
+ {x:310, y:66, dir:-1, speed:0.20, shirt:'#ffca3a', hair:'#5c3a21', skin:'#ffcdb2'},
+ {x:390, y:63, dir:1, speed:0.24, shirt:'#6a4c93', hair:'#1d1e2c', skin:'#f4cbb2'},
+ {x:440, y:65, dir:-1, speed:0.19, shirt:'#ff758f', hair:'#4a2c2a', skin:'#ffcdb2'}
+];
+
+const STREET_CARS = [
+ {x:40, y:83, dir:1, speed:0.85, color:'#ef4444', type:'sedan'},
+ {x:220, y:83, dir:1, speed:0.65, color:'#f59e0b', type:'bus'},
+ {x:410, y:96, dir:-1, speed:0.95, color:'#3b82f6', type:'sedan'},
+ {x:150, y:96, dir:-1, speed:0.75, color:'#10b981', type:'suv'}
+];
+
+const PARTNERS = [
+ {id:'jihoon', name:'👦 지훈 (다정한 운동부)', gender:'M', hair:'#2b2d42', shirt:'#3a86ff', skin:'#ffcdb2', hobby:'러닝 & 헬스'},
+ {id:'seojun', name:'👦 서준 (감성 바리스타)', gender:'M', hair:'#6f4518', shirt:'#52b788', skin:'#f4cbb2', hobby:'카페 산책'},
+ {id:'doyoon', name:'👦 도윤 (수영부 에이스)', gender:'M', hair:'#1d1e2c', shirt:'#00b4d8', skin:'#e0a96d', hobby:'수영 & 해양스포츠'},
+ {id:'hyunwoo', name:'👦 현우 (IT 개발자)', gender:'M', hair:'#3d405b', shirt:'#8338ec', skin:'#ffcdb2', hobby:'코딩 & 독서'},
+ {id:'seoyeon', name:'👧 서연 (발랄한 플로리스트)', gender:'F', hair:'#5c3a21', shirt:'#ff758f', skin:'#ffe5d9', hobby:'꽃 가꾸기'},
+ {id:'yuna', name:'👧 유나 (지적인 북카페 매니저)', gender:'F', hair:'#1d1e2c', shirt:'#9d4edd', skin:'#ffcdb2', hobby:'독서 & 여행'},
+ {id:'jia', name:'👧 지아 (상큼한 체조 선수)', gender:'F', hair:'#6f4518', shirt:'#ffbe0b', skin:'#f4cbb2', hobby:'필라테스 & 산책'},
+ {id:'chaewon', name:'👧 채원 (감각적인 디자이너)', gender:'F', hair:'#4a2c2a', shirt:'#06d6a0', skin:'#ffcdb2', hobby:'전시회 & 그림'}
+];
+
+const PET_TYPES = [
+ {id:'dog', name:'🐶 골든 리트리버 멍멍이', price:180, color:'#f4a261', desc:'산책을 정말 좋아하는 충직한 강아지'},
+ {id:'cat', name:'🐱 치즈 태비 냥이', price:180, color:'#ff9f1c', desc:'따뜻한 햇살과 캣타워를 좋아하는 고양이'},
+ {id:'parrot', name:'🦜 알록달록 앵무새', price:200, color:'#ef4444', desc:'휘파람을 불며 어깨 위를 날아다니는 앵무새'},
+ {id:'lizard', name:'🦎 초록 크레스티드 도마뱀', price:220, color:'#4ade80', desc:'조용하고 매력적인 꼬리를 가진 반려 도마뱀'}
+];
+
+const PLANT_TYPES = [
+ {id:'tomato', name:'🍅 미니 방울토마토 화분', price:60, reward:130, fruitCol:'#ef4444'},
+ {id:'sunflower', name:'🌻 황금 해바라기 화분', price:75, reward:160, fruitCol:'#facc15'},
+ {id:'monstera', name:'🌿 공기정화 몬스테라', price:90, reward:190, fruitCol:'#22c55e'}
+];
+
+const HOUSES = [
+ {name:'🏠 아늑한 원룸', price:0, wall:'#f3e5ab', floor:'#c89f74'},
+ {name:'🏡 복층 테라스 빌라', price:600, wall:'#e0fbfc', floor:'#98c1d9'},
+ {name:'🏰 오션뷰 펜트하우스', price:1500, wall:'#fff1e6', floor:'#ddb892'}
+];
+
+const INTERIORS = [
+ {name:'기본 우드 인테리어', price:0, accent:'#9c6644'},
+ {name:'모던 화이트 인테리어', price:200, accent:'#cbd5e1'},
+ {name:'플랜테리어 그린', price:280, accent:'#52b788'},
+ {name:'럭셔리 골드 라운지', price:450, accent:'#f59e0b'}
+];
+
+const CAREERS = [
+ {id:'dev', title:'💻 IT 스타트업 주니어 개발자', dept:'플랫폼개발팀', salary:140, reqLevel:1},
+ {id:'trainer', title:'🏋️ 피트니스 퍼스널 트레이너', dept:'헬스케어코칭팀', salary:170, reqLevel:2},
+ {id:'pilot', title:'✈️ 국제선 항공 승무원/조종사', dept:'국제운항본부', salary:230, reqLevel:3}
+];
+
+const DELIVERIES = [
+ {name:'🥗 프리미엄 연어 샐러드 배달', kcal:420, price:45, health:+8},
+ {name:'🍗 바삭한 오븐구이 치킨 배달', kcal:880, price:65, health:+4},
+ {name:'🍕 콤비네이션 화덕 피자 배달', kcal:950, price:70, health:+3}
+];
+
+const stocks=[
+ {name:"건설회사 (한빛건설)",price:110,owned:0,history:[105,108,110]},
+ {name:"조경회사 (그린조경)",price:85,owned:0,history:[80,82,85]},
+ {name:"반도체회사 (네오칩스)",price:220,owned:0,history:[200,210,220]},
+ {name:"자동차회사 (미래모터스)",price:160,owned:0,history:[155,158,160]},
+ {name:"조선회사 (대한조선)",price:140,owned:0,history:[135,138,140]},
+ {name:"항공사 (스카이항공)",price:125,owned:0,history:[120,122,125]}
+];
+
+const foods=[
+ {name:"삼각김밥",kcal:210,price:0,level:1},
+ {name:"컵라면",kcal:380,price:15,level:1},
+ {name:"닭꼬치",kcal:290,price:20,level:2},
+ {name:"편의점 도시락",kcal:650,price:30,level:2},
+ {name:"치킨 한 마리",kcal:920,price:45,level:3},
+ {name:"단백질 도시락",kcal:480,price:50,level:3},
+ {name:"고급 닭가슴살 스테이크",kcal:410,price:60,level:4}
+];
+
+const exercises=[
+ {name:"🧘 상쾌한 전신 스트레칭",kcal:90,coins:8,level:1,anim:'stretch',gymOnly:false},
+ {name:"🚶 공원/거리 파워 워킹",kcal:160,coins:14,level:1,anim:'walk',gymOnly:false},
+ {name:"🏃 헬스장 러닝머신 달리기",kcal:260,coins:24,level:1,anim:'run',gymOnly:true},
+ {name:"🚴 헬스장 실내 사이클 질주",kcal:280,coins:28,level:1,anim:'bike',gymOnly:true},
+ {name:"🔴 헬스장 짐볼 코어 바운스",kcal:240,coins:26,level:1,anim:'gymball',gymOnly:true},
+ {name:"🏋️ 헬스장 바벨 웨이트 리프팅",kcal:340,coins:38,level:2,anim:'lift',gymOnly:true}
+];
+
+const TV_CHANNELS=[
+ {name:"📺 CH1. 건강 피트니스",bg:"#1d3557",accent:"#e63946"},
+ {name:"📺 CH2. 세계 자연 다큐",bg:"#2d6a4f",accent:"#95d5b2"},
+ {name:"📺 CH3. 오늘의 증시 뉴스",bg:"#3d405b",accent:"#f2cc8f"}
+];
+
+let audioCtx=null;
+function playTone(freqs,dur=0.07){
+ try{
+  if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  freqs.forEach((f,idx)=>{
+   const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+   o.type='triangle';o.frequency.value=f;
+   g.gain.setValueAtTime(0.05,audioCtx.currentTime+idx*dur);
+   g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+(idx+1)*dur);
+   o.connect(g);g.connect(audioCtx.destination);
+   o.start(audioCtx.currentTime+idx*dur);o.stop(audioCtx.currentTime+(idx+1)*dur);
+  });
+ }catch(e){}
+}
+
+let particles=[];
+function spawnParticles(type,x,y,label=""){
+ const cols=type==='eat'?['#ffbe0b','#fb5607','#ff006e']:['#4cc9f0','#4361ee','#80ed99'];
+ for(let i=0;i<10;i++){
+  particles.push({x:x+(Math.random()-0.5)*14,y:y+(Math.random()-0.5)*8,vx:(Math.random()-0.5)*1.4,vy:-0.6-Math.random()*1.1,life:36+Math.random()*16,color:cols[i%cols.length],text:i===0?label:""});
+ }
+}
+
+function log(t){
+ const el=document.getElementById('log');
+ if(el) el.innerHTML="🌟 "+t+"<br>"+el.innerHTML;
+}
+
+function getTimePhase(){
+ const h = Math.floor(game.timeMinutes / 60) % 24;
+ const m = game.timeMinutes % 60;
+ const str = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+ if(h >= 6 && h < 11) return { label:`🌅 ${str} (아침)`, isNight:false, sky:'#bae6fd' };
+ if(h >= 11 && h < 17) return { label:`☀️ ${str} (낮)`, isNight:false, sky:SEASONS[game.seasonIdx].sky };
+ if(h >= 17 && h < 20) return { label:`🌇 ${str} (노을)`, isNight:false, sky:'#fdba74' };
+ return { label:`🌙 ${str} (밤)`, isNight:true, sky:'#1e293b' };
+}
+
+function advanceTime(mins){
+ game.timeMinutes = (game.timeMinutes + mins) % 1440;
+}
+
+function setAction(state,duration=75){
+ game.actionState=state;
+ game.actionTimer=duration;
+}
+
+function getMaxWorldX(){
+ return game.location === '거리' ? 465 : 144;
+}
+
+function getMaxCharY(){
+ return game.location === '거리' ? 70 : 82;
+}
+
+function nudgeChar(dx, dy){
+ const maxX = getMaxWorldX();
+ const maxY = getMaxCharY();
+ game.charX = Math.max(16, Math.min(maxX, game.charX + dx));
+ game.charY = Math.max(44, Math.min(maxY, game.charY + dy));
+ if(dx < 0) game.walkDir = -1;
+ if(dx > 0) game.walkDir = 1;
+ setAction('walk', 22);
+ checkDoorTransition(dy < 0);
+}
+
+function handleCanvasClick(e){
+ const rect = e.currentTarget.getBoundingClientRect();
+ const clickScreenX = ((e.clientX - rect.left) / rect.width) * 160;
+ const clickY = ((e.clientY - rect.top) / rect.height) * 110;
+ const targetWorldX = clickScreenX + (game.location === '거리' ? game.camX : 0);
+ game.walkDir = targetWorldX < game.charX ? -1 : 1;
+ game.charX = Math.max(16, Math.min(getMaxWorldX(), targetWorldX));
+ game.charY = Math.max(44, Math.min(getMaxCharY(), clickY));
+ setAction('walk', 28);
+ checkDoorTransition(clickY <= 54);
+}
+
+function checkDoorTransition(enteringUp=false){
+ if(game.location === '집' && game.charX >= 138){
+  log("🚪 현관문을 열고 밖으로 나와 'HEALTHY 거리'로 나왔어요!");
+  go('거리');
+  return;
+ }
+ if(game.location === '거리' && (enteringUp || game.charY <= 48)){
+  const nearBuilding = STREET_BUILDINGS.find(b => Math.abs(game.charX - b.x) <= 13);
+  if(nearBuilding){
+   log(`🚪 [${nearBuilding.label}] 문 앞에 도착해 안으로 들어갑니다!`);
+   go(nearBuilding.name);
+  }
+ }
+}
+
+window.addEventListener('keydown', (e) => {
+ if(!game.started) return;
+ if(document.activeElement && ['INPUT','SELECT'].includes(document.activeElement.tagName)) return;
+ if(e.key === 'ArrowLeft'){ e.preventDefault(); nudgeChar(-5, 0); }
+ else if(e.key === 'ArrowRight'){ e.preventDefault(); nudgeChar(5, 0); }
+ else if(e.key === 'ArrowUp'){ e.preventDefault(); nudgeChar(0, -4); }
+ else if(e.key === 'ArrowDown'){ e.preventDefault(); nudgeChar(0, 4); }
+});
+
+function pickGender(g){
+ if(game.started){
+  log("🔒 게임 시작 후에는 성별을 전환할 수 없어요!");
+  return;
+ }
+ game.gender=g;
+ document.getElementById('pickF').classList.toggle('active',g==='F');
+ document.getElementById('pickM').classList.toggle('active',g==='M');
+ const inp=document.getElementById('charNameInput');
+ if(inp.value==='하린이'||inp.value==='지훈이') inp.value=g==='F'?'하린이':'지훈이';
+ updateCustomPreview();
+}
+
+function updateCustomPreview(){
+ drawPreviewAvatar('previewF','F');
+ drawPreviewAvatar('previewM','M');
+}
+
+function drawPreviewAvatar(canvasId, gender){
+ const cv = document.getElementById(canvasId);
+ if(!cv) return;
+ const g = cv.getContext('2d');
+ g.clearRect(0, 0, 80, 80);
+ // 배경(하늘과 잔디)을 그려 아바타가 선명하게 보이도록 처리
+ g.fillStyle = '#87ceeb'; g.fillRect(0, 0, 80, 66);
+ g.fillStyle = '#4ade80'; g.fillRect(0, 66, 80, 14);
+
+ const skinEl = document.getElementById('skinSelect');
+ const hairEl = document.getElementById('hairSelect');
+ const outfitEl = document.getElementById('outfitSelect');
+ const glassesEl = document.getElementById('glassesSelect');
+
+ const skin = skinEl ? skinEl.value : '#ffcdb2';
+ const hairStyle = hairEl ? parseInt(hairEl.value, 10) : 0;
+ const outfitIdx = outfitEl ? parseInt(outfitEl.value, 10) : 0;
+ const glasses = glassesEl ? glassesEl.value : 'none';
+
+ const outfitColors = [
+  gender==='F'?'#ff8fab':'#4cc9f0',
+  '#f94144', '#43aa8b', '#f8f9fa', '#ffb703'
+ ];
+ const shirtCol = outfitColors[outfitIdx] || outfitColors[0];
+ const hairCol = gender==='F'?'#4a2c2a':'#1d1e2c';
+
+ // 다리 & 신발
+ drawRect(g, 28, 56, 8, 14, '#2b2d42');
+ drawRect(g, 44, 56, 8, 14, '#2b2d42');
+ drawRect(g, 26, 68, 10, 4, '#ffffff');
+ drawRect(g, 44, 68, 10, 4, '#ffffff');
+
+ // 양팔 (소매 + 손)
+ drawRect(g, 19, 38, 6, 15, skin);
+ drawRect(g, 55, 38, 6, 15, skin);
+ drawRect(g, 19, 38, 6, 6, shirtCol);
+ drawRect(g, 55, 38, 6, 6, shirtCol);
+
+ // 상의 & 얼굴
+ drawRect(g, 26, 38, 28, 18, shirtCol);
+ drawRect(g, 26, 16, 28, 22, skin);
+
+ // 양쪽 눈 선명하게 표시
+ drawRect(g, 31, 25, 4, 4, '#1d1e2c');
+ drawRect(g, 45, 25, 4, 4, '#1d1e2c');
+ drawRect(g, 32, 25, 1.5, 1.5, '#ffffff');
+ drawRect(g, 46, 25, 1.5, 1.5, '#ffffff');
+
+ // 안경 미리보기
+ if(glasses === 'round' || glasses === 'square'){
+  drawRect(g, 29, 24, 8, 6, '#1e293b66');
+  drawRect(g, 43, 24, 8, 6, '#1e293b66');
+  drawRect(g, 37, 26, 6, 2, '#1e293b');
+ } else if(glasses === 'sun'){
+  drawRect(g, 29, 24, 8, 6, '#0f172a');
+  drawRect(g, 43, 24, 8, 6, '#0f172a');
+  drawRect(g, 37, 26, 6, 2, '#0f172a');
+ }
+
+ // 머리카락
+ drawRect(g, 24, 12, 32, 7, hairCol);
+ if(gender==='F' || hairStyle===1){
+  drawRect(g, 22, 16, 5, 18, hairCol);
+  drawRect(g, 53, 16, 5, 18, hairCol);
+ }
+ if(hairStyle===2){
+  drawRect(g, 34, 7, 12, 6, hairCol);
+ }
+ if(hairStyle===3){
+  drawRect(g, 21, 14, 6, 22, hairCol);
+  drawRect(g, 53, 14, 6, 22, hairCol);
+ }
+}
+
+function openSelect(){
+ if(game.started){
+  document.getElementById('selectTitle').textContent = "👕 외모 & 안경 스타일링 (이름·성별 고정)";
+  document.getElementById('selectSub').textContent = `🔒 캐릭터 이름 [${game.name}]과 성별은 변경할 수 없습니다.`;
+  const inp = document.getElementById('charNameInput');
+  inp.value = game.name;
+  inp.disabled = true;
+  document.getElementById('pickF').style.opacity = game.gender==='F' ? '1' : '0.35';
+  document.getElementById('pickM').style.opacity = game.gender==='M' ? '1' : '0.35';
+ }
+ updateCustomPreview();
+ document.getElementById('selectScreen').style.display='flex';
+}
+
+function startGame(){
+ if(!game.started){
+  const raw=document.getElementById('charNameInput').value.trim();
+  if(raw) game.name=raw;
+  game.started = true;
+ }
+ game.skin=document.getElementById('skinSelect').value;
+ game.hairStyle=parseInt(document.getElementById('hairSelect').value,10);
+ game.outfitIdx=parseInt(document.getElementById('outfitSelect').value,10);
+ game.glasses=document.getElementById('glassesSelect').value;
+ document.getElementById('selectScreen').style.display='none';
+ playTone([523,659,784],0.07);
+ log(`${game.gender==='F'?'👧':'👦'} ${game.name}의 하루가 시작되었어요!`);
+ update();
+ renderHomePanel();
+}
+
+function getBadgeLocation(){
+ const map={
+  '집': `${HOUSES[game.houseTier].name}`,
+  '거리': '🛣️ HEALTHY 거리',
+  '공원': SEASONS[game.seasonIdx].name==='겨울'?'❄️ 겨울 빙판 호수공원':'🌳 호수 공원',
+  '헬스장':'🏋️ 피트니스 헬스장',
+  '수영장':'🏊 실내 수영장',
+  '편의점':'🏪 24시 편의점',
+  '공항':'✈️ 국제공항 출국장',
+  '항구':'🚢 크루즈 여객 항구',
+  '회사':'🏢 오피스 근무실'
+ };
+ return map[game.location] || `📍 ${game.location}`;
+}
+
+function checkLevelUp(){
+ const totalScore=game.totalExerciseJ+game.totalFoodJ+(game.upgrades*8000000);
+ const newLevel=Math.floor(totalScore/12000000)+1;
+ if(newLevel>game.level){
+  game.level=newLevel;
+  game.coins+=100;
+  playTone([523,659,784,1046],0.08);
+  log("🎉 레벨 업! 레벨 "+game.level+" 달성! 축하 보너스 100 코인!");
+ }
+}
+
+function update(){
+ checkLevelUp();
+ const s=SEASONS[game.seasonIdx];
+ const t=getTimePhase();
+ document.getElementById('day').textContent=game.day;
+ const sb=document.getElementById('seasonBadge');
+ sb.textContent=`${s.icon} ${s.name} (${game.seasonDay}일차)`;
+ sb.style.color=s.color;
+ document.getElementById('timeBadge').textContent=t.label;
+
+ document.getElementById('health').textContent=game.health;
+ document.getElementById('weight').textContent=game.weight.toFixed(1);
+ document.getElementById('coins').textContent=game.coins;
+ document.getElementById('level').textContent=game.level;
+ document.getElementById('charTitle').textContent=`${game.gender==='F'?'👧':'👦'} ${game.name} (${game.age}세)`;
+ document.getElementById('todayCalBadge').textContent=`섭취: ${game.eatenKcal} kcal (${(game.eatenJ/1000).toFixed(0)} kJ)`;
+ document.getElementById('burnCalBadge').textContent=`소모: ${game.burnedKcal} kcal (${(game.burnedJ/1000).toFixed(0)} kJ)`;
+ document.getElementById('houseJobStat').textContent=`${HOUSES[game.houseTier].name.split(' ')[1]} / ${game.employedJob?game.employedJob.title.split(' ')[1]:'학생'}`;
+ document.getElementById('healthBar').style.width=game.health+"%";
+ document.getElementById('waterText').textContent=game.water;
+ document.getElementById('waterBar').style.width=game.water+"%";
+ document.getElementById('location').textContent="📍 "+getBadgeLocation();
+}
+
+function drinkWater(){
+ if(game.location === '수영장'){
+  log("🏊 수영장에서는 수영에만 집중해야 해요! 밖으로 나와서 물을 마셔 주세요.");
+  return;
+ }
+ game.water = Math.min(100, game.water + 25);
+ game.health = Math.min(100, game.health + 4);
+ advanceTime(10);
+ setAction('eat', 55);
+ spawnParticles('exercise', game.charX, game.charY - 22, '💧 수분 +25%');
+ playTone([523, 659, 784], 0.06);
+ log(`💧 시원한 생수 한 잔을 마셨어요! (수분 ${game.water}%, 체력 +4%)`);
+ update();
+}
+
+function nextSeason(){
+ game.seasonIdx=(game.seasonIdx+1)%4;
+ game.seasonDay=1;
+ log(`🌍 계절이 바뀌어 [${SEASONS[game.seasonIdx].icon} ${SEASONS[game.seasonIdx].name}]이(가) 찾아왔어요!`);
+ update();
+ if(game.location==='공원') renderParkPanel();
+}
+
+function resetDay(){
+ game.day++;
+ game.seasonDay++;
+ game.timeMinutes = 480;
+ if(game.seasonDay>3) nextSeason();
+ game.eatenKcal=0;game.eatenJ=0;game.burnedJ=0;game.burnedKcal=0;
+ game.health=Math.min(100,game.health+22);
+ game.water=Math.max(40, game.water - 15);
+ if(game.pet) game.pet.hunger = Math.max(20, game.pet.hunger - 20);
+ if(game.plant) game.plant.water = Math.max(15, game.plant.water - 25);
+ advanceStocks();
+ setAction('idle',0);
+ log(`🌙 ${game.day}일차 아침 08:00가 밝았어요! (${SEASONS[game.seasonIdx].icon} ${SEASONS[game.seasonIdx].name} ${game.seasonDay}일차)`);
+ update();
+}
+
+function showBlackout(icon, title, desc, cb){
+ const b=document.getElementById('blackout');
+ document.getElementById('blackoutIcon').textContent=icon;
+ document.getElementById('blackoutTitle').textContent=title;
+ document.getElementById('blackoutDesc').textContent=desc;
+ b.style.display='flex';
+ setTimeout(()=>{
+  b.style.display='none';
+  if(cb) cb();
+ },1500);
+}
+
+function go(place){
+ const loading=document.getElementById('loading');
+ document.getElementById('loadingText').textContent=place+" 이동 중...";
+ loading.style.display="flex";
+ setTimeout(()=>{
+  const prevLoc = game.location;
+  game.location=place;
+  advanceTime(15);
+  if(place === '거리'){
+   const b = STREET_BUILDINGS.find(item => item.name === prevLoc);
+   game.charX = b ? b.x : 44;
+   game.charY = 60;
+  } else {
+   game.charX=80;game.charY=66;
+  }
+  loading.style.display="none";
+  log(place+"에 도착했어요!");
+  update();
+  if(place==="집") renderHomePanel();
+  else if(place==="거리") renderStreetPanel();
+  else if(place==="공원") renderParkPanel();
+  else if(place==="헬스장") renderGymPanel();
+  else if(place==="수영장") renderPoolPanel();
+  else if(place==="공항") renderAirportPanel();
+  else if(place==="항구") renderPortPanel();
+  else if(place==="회사") renderOfficePanel();
+  else if(place==="편의점") showTab('food');
+  else showTab('place');
+ },700);
+}
+
+function goBathroom(){
+ if(game.location === '수영장'){
+  log("🏊 수영장 레인 안에서는 이동할 수 없어요! 수영을 마치고 다른 장소로 이동해 주세요.");
+  return;
+ }
+ showBlackout('🚽','화장실 볼일 해결 중...','잠시 후 개운한 기분으로 나옵니다.',()=>{
+  game.health=Math.min(100,game.health+5);
+  game.weight=Math.max(35,game.weight-0.1);
+  advanceTime(15);
+  playTone([440,587],0.07);
+  log("🚽 화장실에 다녀와서 몸이 한결 가벼워졌어요! (체력 +5%)");
+  update();
+ });
+}
+
+function takeBath(){
+ if(game.location === '수영장'){
+  log("🏊 수영장에서는 수영에 집중해 주세요! 샤워는 집이나 헬스장에서 가능해요.");
+  return;
+ }
+ showBlackout('🛁','따뜻한 욕조에서 씻는 중...','거품 목욕으로 하루의 피로를 씻어냅니다.',()=>{
+  game.health=Math.min(100,game.health+12);
+  advanceTime(25);
+  playTone([523,659,784],0.07);
+  log("🛁 개운하게 씻고 나와서 상쾌해졌어요! (체력 +12%)");
+  update();
+ });
+}
+
+function eat(i){
+ if(game.location === '수영장'){
+  log("🏊 수영장에서는 음식을 먹을 수 없어요! 수영을 마치고 밖에서 식사해 주세요.");
+  return;
+ }
+ const f=foods[i];
+ if(game.coins<f.price){log("코인이 부족해요!");return;}
+ game.coins-=f.price;
+ game.eatenKcal+=f.kcal;
+ game.eatenJ+=f.kcal*KCAL_TO_J;
+ game.totalFoodKcal+=f.kcal;
+ game.totalFoodJ+=f.kcal*KCAL_TO_J;
+ game.weight=Math.min(90,game.weight+f.kcal/7500);
+ game.health=Math.min(100,game.health+4);
+ advanceTime(20);
+ setAction('eat',65);
+ spawnParticles('eat',game.charX,game.charY-24,`+${f.kcal}kcal`);
+ playTone([523,659],0.06);
+ log(`🍱 [${f.name}] 맛있게 먹었어요! (+${f.kcal} kcal)`);
+ update();
+ if(game.location==='편의점') showTab('food');
+}
+
+function exercise(i){
+ const e=exercises[i];
+ if(game.location==='수영장' && e.anim!=='stretch'){
+  log("🏊 수영장에서는 [전신 스트레칭]과 [수영 운동]만 할 수 있어요!");
+  return;
+ }
+ if(e.gymOnly && game.location!=='헬스장'){
+  log(`🏋️ [${e.name}]은(는) 헬스장에 가야 할 수 있어요!`);
+  return;
+ }
+ if(game.health<12){log("체력이 부족해요. 먼저 쉬거나 식사를 해주세요!");return;}
+ if(e.anim==='run') game.charX=36;
+ else if(e.anim==='bike') game.charX=70;
+ else if(e.anim==='gymball') game.charX=104;
+ else if(e.anim==='lift') game.charX=134;
+
+ game.burnedKcal+=e.kcal;
+ game.burnedJ+=e.kcal*KCAL_TO_J;
+ game.totalExerciseKcal+=e.kcal;
+ game.totalExerciseJ+=e.kcal*KCAL_TO_J;
+ game.weight=Math.max(36,game.weight-e.kcal/7000);
+ game.health=Math.max(0,game.health-5);
+ game.water=Math.max(0,game.water-8);
+ game.coins+=e.coins;
+ advanceTime(30);
+ setAction(e.anim,80);
+ spawnParticles('exercise',game.charX,game.charY-24,`-${e.kcal}kcal`);
+ playTone([440,554,659],0.06);
+ log(`💪 [${e.name}] 완료! (-${e.kcal} kcal / +${e.coins} 코인)`);
+ update();
+}
+
+function doWinterParkActivity(type){
+ if(type==='skate'){
+  game.charX=78;game.charY=88;setAction('skate',90);
+  game.burnedKcal+=230;game.burnedJ+=230*KCAL_TO_J;game.coins+=25;
+  advanceTime(30);
+  spawnParticles('exercise',78,76,'⛸️ 씽씽!');
+  log("⛸️ 빙판 위에서 우아하게 스케이트를 탔어요! (+25 코인)");
+ } else if(type==='sled'){
+  game.charX=110;game.charY=86;setAction('sled',90);
+  game.burnedKcal+=190;game.burnedJ+=190*KCAL_TO_J;game.coins+=20;
+  advanceTime(30);
+  spawnParticles('exercise',110,74,'🛷 슈웅~');
+  log("🛷 눈썰매를 타고 씽씽 달렸어요! (+20 코인)");
+ } else if(type==='bungeo'){
+  game.charX=34;game.charY=56;game.currentJobType='bungeo';setAction('bungeo',95);
+  game.coins+=75;game.jobDone++;
+  advanceTime(45);
+  spawnParticles('eat',34,42,'🐟 따끈 붕어빵 +75!');
+  playTone([523,659,784],0.06);
+  log("🐟 겨울 한정 포장마차에서 붕어빵을 구워 팔았어요! (+75 코인)");
+ } else if(type==='santa'){
+  game.charX=80;game.charY=62;game.currentJobType='santa';setAction('santa',105);
+  game.coins+=180;game.jobDone++;
+  advanceTime(60);
+  spawnParticles('eat',80,46,'🎅 메리 크리스마스 +180!');
+  playTone([523,659,784,1046],0.08);
+  log("🎅 겨울의 첫날 한정 크리스마스 산타 알바 대성공! (+180 코인)");
+ }
+ update();
+ renderParkPanel();
+}
+
+function doPoolActivity(style){
+ const map={
+  free:{name:'자유형',kcal:250,coins:35},
+  breast:{name:'평영',kcal:270,coins:38},
+  back:{name:'배영',kcal:240,coins:34},
+  butterfly:{name:'접영',kcal:330,coins:50}
+ };
+ const s=map[style];
+ game.charX=80;game.charY=74;
+ setAction('swim_'+style,90);
+ game.burnedKcal+=s.kcal;game.burnedJ+=s.kcal*KCAL_TO_J;
+ game.coins+=s.coins;game.health=Math.max(5,game.health-4);
+ advanceTime(30);
+ spawnParticles('exercise',80,68,`🏊 ${s.name}`);
+ playTone([523,659,784],0.06);
+ log(`🏊 수영장에서 [${s.name}] 수영을 완주했어요! (-${s.kcal} kcal / +${s.coins} 코인)`);
+ update();
+}
+
+function doJob(type, pay, label){
+ game.coins+=pay;
+ game.jobDone++;
+ game.currentJobType=type;
+ advanceTime(60);
+ if(type==='store'){
+  if(game.location==='편의점'){
+   game.charX=122;game.charY=64;
+  }
+  setAction('store_job',90);
+  spawnParticles('eat',game.charX,game.charY-24,`🏪 바코드 삐빅! +${pay}`);
+ } else {
+  setAction('job',80);
+  spawnParticles('eat',game.charX,game.charY-24,`🪙 +${pay} 코인`);
+ }
+ playTone([523,659,784],0.06);
+ log(`💼 [${label}] 완료! 급여 ${pay} 코인을 받았어요.`);
+ update();
+}
+
+function advanceStocks(){
+ stocks.forEach(st=>{
+  const diff=Math.round((Math.random()-0.46)*22);
+  st.price=Math.max(30,st.price+diff);
+  st.history.push(st.price);
+  if(st.history.length>6) st.history.shift();
+ });
+}
+
+function buyStock(i){
+ const st=stocks[i];
+ if(game.coins<st.price){log("코인이 부족해요!");return;}
+ game.coins-=st.price;st.owned++;
+ playTone([659,784],0.05);
+ log(`📈 [${st.name}] 1주 매수 완료! (${st.price} 코인)`);
+ update();renderHomePanel();
+}
+
+function sellStock(i){
+ const st=stocks[i];
+ if(st.owned<=0) return;
+ game.coins+=st.price;st.owned--;
+ playTone([784,659],0.05);
+ log(`💰 [${st.name}] 1주 매도 완료! (+${st.price} 코인)`);
+ update();renderHomePanel();
+}
+
+function moveHouse(idx){
+ const h=HOUSES[idx];
+ if(game.coins<h.price){log("이사 비용이 부족해요!");return;}
+ game.coins-=h.price;game.houseTier=idx;
+ playTone([523,659,784,1046],0.08);
+ log(`🏡 [${h.name}]으로 이사 완료! 집이 훨씬 넓어졌어요!`);
+ update();renderHomePanel();
+}
+
+function buyInterior(idx){
+ const it=INTERIORS[idx];
+ if(game.coins<it.price){log("인테리어 비용이 부족해요!");return;}
+ game.coins-=it.price;game.interiorIdx=idx;
+ playTone([587,784],0.07);
+ log(`🛋️ [${it.name}] 시공 완료!`);
+ update();renderHomePanel();
+}
+
+function adoptPet(id){
+ const p=PET_TYPES.find(x=>x.id===id);
+ if(!p) return;
+ if(game.coins<p.price){log("입양 비용이 부족해요!");return;}
+ game.coins-=p.price;
+ game.pet={...p,hunger:80,affection:30,level:1};
+ playTone([523,659,784,1046],0.07);
+ log(`🐾 사랑스러운 [${p.name}]를 입양했어요! 집과 공원에서 함께 산책할 수 있어요.`);
+ update();renderHomePanel();
+}
+
+function carePet(action){
+ if(!game.pet) return;
+ if(action==='feed'){
+  if(game.coins<15){log("간식 비용(15 코인)이 부족해요!");return;}
+  game.coins-=15;game.pet.hunger=Math.min(100,game.pet.hunger+30);game.pet.affection+=12;
+  log(`🍖 ${game.pet.name}에게 맛있는 간식을 주었어요!`);
+ } else if(action==='pet'){
+  game.pet.affection+=15;game.health=Math.min(100,game.health+5);
+  log(`💕 ${game.pet.name}를 쓰다듬어 주었어요! (체력 +5%)`);
+ } else if(action==='walk'){
+  game.pet.affection+=20;game.coins+=25;game.burnedKcal+=120;
+  log(`🌳 ${game.pet.name}와 함께 산책하며 기분 전환을 했어요! (+25 코인)`);
+  go('공원');return;
+ }
+ if(game.pet.affection>=game.pet.level*40 && game.pet.level<5){
+  game.pet.level++;
+  log(`⭐ 반려동물 레벨 업! Lv.${game.pet.level} 달성!`);
+ }
+ update();renderHomePanel();
+}
+
+function buyPlant(id){
+ const pl=PLANT_TYPES.find(x=>x.id===id);
+ if(!pl) return;
+ if(game.coins<pl.price){log("화분 구매 비용이 부족해요!");return;}
+ game.coins-=pl.price;
+ game.plant={...pl,growth:15,water:70};
+ playTone([523,659],0.06);
+ log(`🌱 창가에 [${pl.name}] 화분을 심었어요! 물을 주며 키워보세요.`);
+ update();renderHomePanel();
+}
+
+function carePlant(action){
+ if(!game.plant) return;
+ if(action==='water'){
+  game.plant.water=Math.min(100,game.plant.water+35);
+  game.plant.growth=Math.min(100,game.plant.growth+22);
+  log(`💧 화분에 시원한 물을 주었어요! (성장도 ${game.plant.growth}%)`);
+ } else if(action==='nutrient'){
+  if(game.coins<20){log("영양제 비용(20 코인)이 부족해요!");return;}
+  game.coins-=20;
+  game.plant.growth=Math.min(100,game.plant.growth+35);
+  log(`🧪 식물 영양제를 주어 쑥쑥 자랐어요! (성장도 ${game.plant.growth}%)`);
+ } else if(action==='harvest'){
+  if(game.plant.growth<100) return;
+  const reward=game.plant.reward;
+  game.coins+=reward;
+  log(`🎉 정성껏 키운 [${game.plant.name}] 수확 성공! (+${reward} 코인)`);
+  game.plant=null;
+ }
+ update();renderHomePanel();
+}
+
+function choosePartner(id){
+ const target=PARTNERS.find(pt=>pt.id===id);
+ if(!target) return;
+ game.partner={...target,affection:30,dating:false,dates:0};
+ playTone([523,659,784],0.07);
+ log(`💌 [${target.name}]와(과) 설레는 첫 인사를 나누었어요!`);
+ renderDatingPanel();
+}
+
+function interactPartner(action){
+ if(!game.partner) return;
+ const pt=game.partner;
+ if(action==='talk'){
+  pt.affection=Math.min(100,pt.affection+12);game.health=Math.min(100,game.health+4);
+  advanceTime(20);
+  spawnParticles('eat',game.charX,game.charY-24,'💕 +12%');
+  log(`💬 ${pt.name.split(' ')[1]}와(과) 즐겁게 대화했어요! (호감도 ${pt.affection}%)`);
+ } else if(action==='gift'){
+  if(game.coins<40){log("선물 비용(40 코인)이 부족해요!");return;}
+  game.coins-=40;pt.affection=Math.min(100,pt.affection+22);
+  spawnParticles('eat',game.charX,game.charY-24,'🎁 +22%');
+  log(`🎁 정성 가득한 선물을 건넸어요! (호감도 ${pt.affection}%)`);
+ } else if(action==='confess'){
+  if(pt.affection<70){log(`💗 호감도 70% 이상일 때 고백할 수 있어요! (현재 ${pt.affection}%)`);return;}
+  pt.dating=true;
+  spawnParticles('eat',game.charX,game.charY-24,'💖 공식 커플!');
+  playTone([523,659,784,1046],0.09);
+  log(`💖 축하합니다! ${pt.name.split(' ')[1]}와(과) 공식 커플이 되었어요!`);
+ } else if(action==='date'){
+  if(game.coins<50){log("데이트 비용(50 코인)이 부족해요!");return;}
+  game.coins-=50;pt.dates++;pt.affection=Math.min(100,pt.affection+15);game.health=Math.min(100,game.health+15);
+  advanceTime(45);
+  game.location='공원';setAction('walk',95);
+  log(`💑 ${pt.name.split(' ')[1]}와(과) 호수 공원에서 달콤한 데이트를 했어요!`);
+ } else if(action==='breakup'){
+  game.partner=null;
+  log("🍃 좋은 친구로 남기로 했어요.");
+ }
+ update();
+ if(game.partner && action==='date') renderParkPanel();
+ else renderDatingPanel();
+}
+
+function renderHomePanel(){
+ document.getElementById('menuTitle').textContent="🏠 우리 집 & 컴퓨터";
+ document.getElementById('rightPanel').className="panel menu";
+ let html=`
+  <div class="item">
+   <b>💻 방 컴퓨터 (주식 투자 & 미니게임)</b>
+   <div class="mini-grid">
+    <button onclick="openBlockGame()">🧱 블록 쌓기 게임</button>
+    <button onclick="game.tvOn=!game.tvOn;log('📺 TV 전원 전환')">📺 TV 전원</button>
+   </div>
+   <div style="margin-top:8px;max-height:135px;overflow:auto">
+    ${stocks.map((st,i)=>`
+     <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #ffffff22">
+      <span>${st.name}<br><b>${st.price}코인</b> (보유:${st.owned})</span>
+      <div>
+       <button style="padding:4px 7px;width:auto" onclick="buyStock(${i})">매수</button>
+       <button style="padding:4px 7px;width:auto" onclick="sellStock(${i})" ${st.owned<=0?'disabled':''}>매도</button>
+      </div>
+     </div>`).join('')}
+   </div>
+  </div>
+  <div class="item">
+   <b>🏡 집 이사 & 인테리어</b>
+   <div class="mini-grid">
+    ${HOUSES.map((h,i)=>`<button onclick="moveHouse(${i})" ${game.houseTier===i?'disabled':''}>${h.name} (${h.price===0?'기본':h.price+'코인'})</button>`).join('')}
+   </div>
+   <div class="mini-grid">
+    ${INTERIORS.map((it,i)=>`<button onclick="buyInterior(${i})" ${game.interiorIdx===i?'disabled':''}>${it.name} (${it.price}코인)</button>`).join('')}
+   </div>
+  </div>`;
+
+ if(!game.pet){
+  html+=`<div class="item"><b>🐾 애완동물 입양하기</b>
+   <div class="mini-grid">${PET_TYPES.map(p=>`<button onclick="adoptPet('${p.id}')">${p.name} (${p.price}코인)</button>`).join('')}</div></div>`;
+ } else {
+  html+=`<div class="item"><b>${game.pet.name} (Lv.${game.pet.level} · 애정 ${game.pet.affection}%)</b>
+   <div class="mini-grid">
+    <button onclick="carePet('feed')">🍖 간식(15코인)</button>
+    <button onclick="carePet('pet')">💕 쓰다듬기</button>
+    <button onclick="carePet('walk')">🌳 함께 산책</button>
+   </div></div>`;
+ }
+
+ if(!game.plant){
+  html+=`<div class="item"><b>🌱 창가 식물 키우기</b>
+   <div class="mini-grid">${PLANT_TYPES.map(pl=>`<button onclick="buyPlant('${pl.id}')">${pl.name} (${pl.price}코인)</button>`).join('')}</div></div>`;
+ } else {
+  html+=`<div class="item"><b>${game.plant.name} (성장도 ${game.plant.growth}%)</b>
+   <div class="mini-grid">
+    <button onclick="carePlant('water')">💧 물주기</button>
+    <button onclick="carePlant('nutrient')">🧪 영양제(20코인)</button>
+    <button onclick="carePlant('harvest')" ${game.plant.growth<100?'disabled':''}>🎉 수확(+${game.plant.reward})</button>
+   </div></div>`;
+ }
+ document.getElementById('content').innerHTML=html;
+}
+
+function renderStreetPanel(){
+ document.getElementById('menuTitle').textContent="🛣️ HEALTHY 거리";
+ document.getElementById('rightPanel').className="panel blue";
+ document.getElementById('content').innerHTML=`
+  <div class="item">
+   <h3>🛣️ 사계절 가로수와 차도가 이어진 거리</h3>
+   <p>카메라가 캐릭터를 따라다닙니다! 원하는 건물 앞(위쪽 문)으로 걸어가거나 아래 버튼을 눌러 입장하세요.</p>
+   <div class="mini-grid">
+    ${STREET_BUILDINGS.map(b=>`<button onclick="go('${b.name}')">🚪 ${b.label} 들어가기</button>`).join('')}
+   </div>
+  </div>`;
+}
+
+function renderParkPanel(){
+ const isWinter=SEASONS[game.seasonIdx].name==='겨울';
+ const isFirstWinter=isWinter && game.seasonDay===1;
+ document.getElementById('menuTitle').textContent=isWinter?"❄️ 겨울 빙판 호수공원":"🌳 호수 공원";
+ document.getElementById('rightPanel').className="panel green";
+ document.getElementById('content').innerHTML=`
+  <div class="item">
+   <h3>${isWinter?'❄️ 겨울 호수 빙판 광장':'🌳 사계절 호수 산책로'}</h3>
+   <button onclick="exercise(1)">🚶 공원 파워 워킹 (-160 kcal / +14 코인)</button>
+   <button onclick="exercise(0)">🧘 상쾌한 전신 스트레칭 (-90 kcal / +8 코인)</button>
+  </div>
+  ${isWinter?`
+  <div class="item">
+   <h3>⛄ 겨울 한정 액티비티 & 특별 알바</h3>
+   <div class="mini-grid">
+    <button onclick="doWinterParkActivity('skate')">⛸️ 빙판 스케이트 (+25코인)</button>
+    <button onclick="doWinterParkActivity('sled')">🛷 눈썰매 타기 (+20코인)</button>
+    <button onclick="doWinterParkActivity('bungeo')">🐟 붕어빵 장사 (+75코인)</button>
+    <button onclick="doWinterParkActivity('santa')" ${!isFirstWinter?'disabled':''}>🎅 산타 알바 (겨울1일차 한정 +180코인)</button>
+   </div>
+  </div>`:''}`;
+}
+
+function renderGymPanel(){
+ const s=SEASONS[game.seasonIdx];
+ document.getElementById('menuTitle').textContent="🏋️ 피트니스 헬스장";
+ document.getElementById('rightPanel').className="panel blue";
+ document.getElementById('content').innerHTML=`
+  <div class="item">
+   <h3>🪞 대형 거울 (${s.icon} ${s.name} 풍경 반사 중)</h3>
+   <p>러닝머신, 실내 사이클, 짐볼, 바벨 기구를 이용해 체력을 단련하세요!</p>
+   <button onclick="exercise(2)">🏃 러닝머신 달리기 (-260 kcal / +24 코인)</button>
+   <button onclick="exercise(3)">🚴 실내 사이클 질주 (-280 kcal / +28 코인)</button>
+   <button onclick="exercise(4)">🔴 짐볼 코어 바운스 (-240 kcal / +26 코인)</button>
+   <button onclick="exercise(5)">🏋️ 바벨 웨이트 리프팅 (-340 kcal / +38 코인)</button>
+  </div>`;
+}
+
+function renderPoolPanel(){
+ document.getElementById('menuTitle').textContent="🏊 실내 수영장 (수영 전용)";
+ document.getElementById('rightPanel').className="panel blue";
+ document.getElementById('content').innerHTML=`
+  <div class="item">
+   <h3>🌊 4가지 영법 수영 & 안전요원 알바</h3>
+   <p>수영장에서는 전신 스트레칭과 수영 운동만 가능합니다!</p>
+   <button onclick="exercise(0)">🧘 입수 전 전신 스트레칭 (-90 kcal / +8 코인)</button>
+   <div class="mini-grid">
+    <button onclick="doPoolActivity('free')">🏊 자유형 (-250kcal / +35코인)</button>
+    <button onclick="doPoolActivity('breast')">🐸 평영 (-270kcal / +38코인)</button>
+    <button onclick="doPoolActivity('back')">🌊 배영 (-240kcal / +34코인)</button>
+    <button onclick="doPoolActivity('butterfly')">🦋 접영 (-330kcal / +50코인)</button>
+   </div>
+   <button onclick="doJob('lifeguard',85,'수영장 안전요원 알바')">🛟 수영장 안전요원 알바 (+85 코인)</button>
+  </div>`;
+}
+
+function renderAirportPanel(){
+ document.getElementById('menuTitle').textContent="✈️ 국제공항";
+ document.getElementById('rightPanel').className="panel blue";
+ document.getElementById('content').innerHTML=`
+  <div class="item">
+   <h3>✈️ 비행기 해외 휴양지 여행</h3>
+   <p>비행기를 타고 구름 위를 날아 재충전합니다. (비용: 150 코인 / 체력 +30%)</p>
+   <button onclick="travel('plane')">🛫 비행기 탑승하기 (-150 코인)</button>
+  </div>`;
+}
+
+function renderPortPanel(){
+ document.getElementById('menuTitle').textContent="🚢 크루즈 여객 항구";
+ document.getElementById('rightPanel').className="panel blue";
+ document.getElementById('content').innerHTML=`
+  <div class="item">
+   <h3>🚢 크루즈 배 바다 여행</h3>
+   <p>푸른 바다 위 크루즈를 타고 힐링합니다. (비용: 120 코인 / 체력 +25%)</p>
+   <button onclick="travel('ship')">⛵ 크루즈 출항하기 (-120 코인)</button>
+  </div>`;
+}
+
+function travel(mode){
+ const cost=mode==='plane'?150:120;
+ if(game.coins<cost){log("여행 비용이 부족해요!");return;}
+ game.coins-=cost;game.health=Math.min(100,game.health+(mode==='plane'?30:25));
+ advanceTime(120);
+ setAction(mode,95);
+ playTone([523,659,784,1046],0.08);
+ log(mode==='plane'?"✈️ 비행기를 타고 구름 위 해외 여행을 다녀왔어요!":"🚢 크루즈 배를 타고 푸른 바다 여행을 다녀왔어요!");
+ update();
+}
+
+function renderOfficePanel(){
+ document.getElementById('menuTitle').textContent="🏢 오피스 회사 & 인사팀";
+ document.getElementById('rightPanel').className="panel purple";
+ if(!game.employedJob){
+  document.getElementById('content').innerHTML=`
+   <div class="item">
+    <h3>📋 공식 채용 공고 & 인사팀 면접</h3>
+    <p>원하는 직무에 지원해 공식 합격 확인서를 발급받으세요!</p>
+    ${CAREERS.map((c,i)=>`<button onclick="applyJob(${i})">📝 ${c.title} 지원 (일급 ${c.salary}코인 · Lv.${c.reqLevel}↑)</button>`).join('')}
+   </div>`;
+ } else {
+  document.getElementById('content').innerHTML=`
+   <div class="item">
+    <h3>🪪 ${game.employedJob.title}</h3>
+    <p>소속: <b>${game.employedJob.dept}</b> · 상태: <span style="color:#4ade80">공식 재직 중</span></p>
+    <button onclick="doJob('office',${game.employedJob.salary},'${game.employedJob.title} 근무')">💼 오늘 공식 업무 수행 (+${game.employedJob.salary} 코인)</button>
+    <button style="background:#fde047" onclick="openOfficialDocs()">📜 공식 재직·건강 확인서 열람</button>
+   </div>`;
+ }
+}
+
+function showTab(tab){
+ if(tab==='home'){ renderHomePanel(); return; }
+ if(tab==='formula'){ renderFormulaPanel(); return; }
+ const content=document.getElementById('content');
+ const panel=document.getElementById('rightPanel');
+ const title=document.getElementById('menuTitle');
+ panel.className="panel "+(tab==='food'?'menu':tab==='formula'?'purple':'blue');
+ const titles={food:"🍱 먹기 메뉴",exercise:"🏋️ 운동 메뉴",job:"💼 아르바이트",formula:"📐 과학·영양 공식 계산기",place:"📍 장소 이동"};
+ title.textContent=titles[tab];
+
+ if(tab==='food'){
+  if(game.location==='수영장'){
+   content.innerHTML=`<div class="item"><h3>🏊 수영장 전용 구역</h3><p>수영장에서는 음식을 먹을 수 없어요! 수영을 마치고 밖으로 나와 주세요.</p></div>`;
+   return;
+  }
+  content.innerHTML=foods.map((f,i)=>`
+   <div class="item">
+    <b>${f.name}</b> — ${f.kcal} kcal (${(f.kcal*KCAL_TO_J/1000).toFixed(0)} kJ)
+    <p>가격: ${f.price===0?'무료':f.price+' 코인'}</p>
+    <button onclick="eat(${i})">먹기 🍴</button>
+   </div>`).join('');
+ } else if(tab==='exercise'){
+  content.innerHTML=exercises.map((e,i)=>{
+   const disabledInPool = game.location==='수영장' && e.anim!=='stretch';
+   const disabledGym = e.gymOnly && game.location!=='헬스장';
+   return `
+   <div class="item">
+    <b>${e.name}</b>
+    <p>소모 열량: ${e.kcal} kcal · 보상: ${e.coins} 코인</p>
+    <button onclick="exercise(${i})" ${(disabledInPool||disabledGym)?'disabled':''}>
+     ${disabledInPool?'🚫 수영장 불가':disabledGym?'🏋️ 헬스장 전용':'운동하기 💪'}
+    </button>
+   </div>`;
+  }).join('');
+ } else if(tab==='job'){
+  content.innerHTML=`
+   <div class="item">
+    <h3>🏪 24시 편의점 카운터 알바</h3>
+    <p>포스기 바코드 스캔 및 매장 정리 (급여: 45 코인)</p>
+    <button onclick="doJob('store',45,'편의점 카운터 알바')">편의점 알바하기 (+45 코인)</button>
+   </div>
+   <div class="item">
+    <h3>☕ 카페 바리스타 알바</h3>
+    <p>향긋한 커피와 디저트 서빙 (급여: 50 코인)</p>
+    <button onclick="doJob('cafe',50,'카페 바리스타 알바')">카페 알바하기 (+50 코인)</button>
+   </div>
+   <div class="item">
+    <h3>🛵 동네 퀵 배달 라이더 알바</h3>
+    <p>빠르고 안전한 근거리 배송 (급여: 65 코인)</p>
+    <button onclick="doJob('delivery',65,'동네 퀵 배달 라이더 알바')">배달 알바하기 (+65 코인)</button>
+   </div>
+   <div class="item">
+    <h3>📚 도서관 사서 보조 알바</h3>
+    <p>도서 분류 및 열람실 정돈 (급여: 45 코인)</p>
+    <button onclick="doJob('library',45,'도서관 사서 보조 알바')">도서관 알바하기 (+45 코인)</button>
+   </div>`;
+ } else if(tab==='place'){
+  content.innerHTML=`
+   <div class="mini-grid">
+    <button onclick="go('집')">🏠 우리 집</button>
+    <button onclick="go('거리')">🛣️ HEALTHY 거리</button>
+    <button onclick="go('편의점')">🏪 편의점</button>
+    <button onclick="go('헬스장')">🏋️ 헬스장</button>
+    <button onclick="go('수영장')">🏊 수영장</button>
+    <button onclick="go('공원')">🌳 호수 공원</button>
+    <button onclick="go('공항')">✈️ 국제공항</button>
+    <button onclick="go('항구')">🚢 크루즈 항구</button>
+    <button onclick="go('회사')">🏢 오피스 회사</button>
+   </div>`;
+ }
+}
+
+function renderFormulaPanel(){
+ const content=document.getElementById('content');
+ const panel=document.getElementById('rightPanel');
+ const title=document.getElementById('menuTitle');
+ panel.className="panel purple";
+ title.textContent="📐 애드워즈 · 줄 변환 · 열량 공식";
+ content.innerHTML=`
+  <div class="item">
+   <b>1️⃣ 애드워즈 공식 (Atwater 4-9-4 열량 공식)</b>
+   <p style="color:#fde047">총 열량(kcal) = (탄수화물 × 4) + (단백질 × 4) + (지방 × 9)</p>
+   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:6px">
+    <div><small>탄수화물(g)</small><input id="fCarb" type="number" value="60" oninput="calcFormulas()" style="width:100%;padding:4px;border-radius:6px;border:none;font-weight:bold"></div>
+    <div><small>단백질(g)</small><input id="fProt" type="number" value="25" oninput="calcFormulas()" style="width:100%;padding:4px;border-radius:6px;border:none;font-weight:bold"></div>
+    <div><small>지방(g)</small><input id="fFat" type="number" value="12" oninput="calcFormulas()" style="width:100%;padding:4px;border-radius:6px;border:none;font-weight:bold"></div>
+   </div>
+   <p id="resAtwater" style="margin-top:6px;color:#4ade80;font-weight:bold">결과: 448 kcal (1,874,432 J)</p>
+  </div>
+
+  <div class="item">
+   <b>2️⃣ 줄(J) ↔ 칼로리(kcal) 변환 공식</b>
+   <p style="color:#fde047">1 kcal = 4,184 J (4.184 kJ)  |  1 J = 0.000239 kcal</p>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
+    <div><small>열량 (kcal 입력)</small><input id="fKcal" type="number" value="${game.eatenKcal || 500}" oninput="calcJouleFromKcal()" style="width:100%;padding:4px;border-radius:6px;border:none;font-weight:bold"></div>
+    <div><small>일·에너지 (J 입력)</small><input id="fJoule" type="number" value="${(game.eatenKcal || 500) * 4184}" oninput="calcKcalFromJoule()" style="width:100%;padding:4px;border-radius:6px;border:none;font-weight:bold"></div>
+   </div>
+   <p style="margin-top:6px;font-size:11px;color:#cbd5e1">📊 현재 캐릭터 누적 운동량: <b>${game.totalExerciseKcal} kcal = ${game.totalExerciseJ.toLocaleString()} J</b></p>
+  </div>
+
+  <div class="item">
+   <b>3️⃣ 열량 공식 (Q = c · m · ΔT)</b>
+   <p style="color:#fde047">열량 Q(kcal) = 비열 c(1 kcal/kg·℃) × 질량 m(kg) × 온도변화 ΔT(℃)</p>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
+    <div><small>질량 m (kg)</small><input id="fMass" type="number" value="${game.weight.toFixed(1)}" oninput="calcHeatQ()" style="width:100%;padding:4px;border-radius:6px;border:none;font-weight:bold"></div>
+    <div><small>온도변화 ΔT (℃)</small><input id="fDeltaT" type="number" value="5" oninput="calcHeatQ()" style="width:100%;padding:4px;border-radius:6px;border:none;font-weight:bold"></div>
+   </div>
+   <p id="resHeatQ" style="margin-top:6px;color:#38bdf8;font-weight:bold">결과: Q = ${(game.weight * 5).toFixed(1)} kcal (${Math.round(game.weight * 5 * 4184).toLocaleString()} J)</p>
+  </div>`;
+ calcFormulas();
+}
+
+function calcFormulas(){
+ const c = parseFloat(document.getElementById('fCarb')?.value) || 0;
+ const p = parseFloat(document.getElementById('fProt')?.value) || 0;
+ const f = parseFloat(document.getElementById('fFat')?.value) || 0;
+ const kcal = (c * 4) + (p * 4) + (f * 9);
+ const joule = Math.round(kcal * KCAL_TO_J);
+ const el = document.getElementById('resAtwater');
+ if(el) el.textContent = `결과: ${kcal.toLocaleString()} kcal (${joule.toLocaleString()} J)`;
+}
+
+function calcJouleFromKcal(){
+ const kcal = parseFloat(document.getElementById('fKcal')?.value) || 0;
+ const jEl = document.getElementById('fJoule');
+ if(jEl) jEl.value = Math.round(kcal * KCAL_TO_J);
+}
+
+function calcKcalFromJoule(){
+ const joule = parseFloat(document.getElementById('fJoule')?.value) || 0;
+ const kEl = document.getElementById('fKcal');
+ if(kEl) kEl.value = (joule / KCAL_TO_J).toFixed(2);
+}
+
+function calcHeatQ(){
+ const m = parseFloat(document.getElementById('fMass')?.value) || 0;
+ const dt = parseFloat(document.getElementById('fDeltaT')?.value) || 0;
+ const q = 1 * m * dt;
+ const el = document.getElementById('resHeatQ');
+ if(el) el.textContent = `결과: Q = ${q.toFixed(1)} kcal (${Math.round(q * KCAL_TO_J).toLocaleString()} J)`;
+}
+
+function openMap(){
+ const m=document.getElementById('modal');
+ document.getElementById('modalBox').innerHTML=`
+  <h2 style="color:#ffdf82">🗺️ HEALTHY TOWN 전체 지도</h2>
+  <p style="font-size:12px">모든 장소가 <b>HEALTHY 거리</b>로 연결되어 있어요!</p>
+  <div class="mini-grid">
+   <button onclick="closeModal();go('집')">🏠 우리 집</button>
+   <button onclick="closeModal();go('거리')">🛣️ HEALTHY 거리</button>
+   <button onclick="closeModal();go('편의점')">🏪 편의점</button>
+   <button onclick="closeModal();go('헬스장')">🏋️ 헬스장</button>
+   <button onclick="closeModal();go('수영장')">🏊 수영장</button>
+   <button onclick="closeModal();go('공원')">🌳 호수 공원</button>
+   <button onclick="closeModal();go('공항')">✈️ 국제공항</button>
+   <button onclick="closeModal();go('항구')">🚢 크루즈 항구</button>
+   <button onclick="closeModal();go('회사')">🏢 오피스 회사</button>
+  </div>
+  <button style="width:100%;margin-top:10px;background:#cbd5e1" onclick="closeModal()">닫기</button>`;
+ m.style.display='flex';
+}
+
+function openPhone(){
+ const m=document.getElementById('modal');
+ document.getElementById('modalBox').innerHTML=`
+  <h2 style="color:#ffdf82">📱 HEALTHY 스마트폰</h2>
+  <div class="item">
+   <b>🛵 음식 배달 앱</b>
+   ${DELIVERIES.map((d,i)=>`<button onclick="orderDelivery(${i})" ${game.location==='수영장'?'disabled':''}>${d.name} (${d.price}코인)</button>`).join('')}
+  </div>
+  <div class="item">
+   <b>💼 공식 구인구직 & 취업 면접 앱</b>
+   ${CAREERS.map((c,i)=>`<button onclick="applyJob(${i})" ${game.employedJob&&game.employedJob.id===c.id?'disabled':''}>${game.employedJob&&game.employedJob.id===c.id?'✅ 재직 중: ':''}${c.title} (일급 ${c.salary}코인 · Lv.${c.reqLevel}↑)</button>`).join('')}
+  </div>
+  <div class="item">
+   <b>📜 정부24 / 공식 확인서 발급 앱</b>
+   <button onclick="openOfficialDocs()">🪪 재직증명서 · 건강검진 확인서 발급</button>
+  </div>
+  <button style="width:100%;margin-top:8px;background:#cbd5e1" onclick="closeModal()">스마트폰 닫기</button>`;
+ m.style.display='flex';
+}
+
+function openOfficialDocs(){
+ const m=document.getElementById('modal');
+ const bmi = (game.weight / (1.65 * 1.65)).toFixed(1);
+ const healthGrade = game.health >= 80 ? 'A등급 (최우수 건강)' : game.health >= 50 ? 'B등급 (양호)' : 'C등급 (휴식 권장)';
+ const stockTotal = stocks.reduce((acc, s) => acc + s.price * s.owned, 0);
+ document.getElementById('modalBox').innerHTML=`
+  <h2 style="color:#ffdf82">📜 HEALTHY 공식 확인서 센터</h2>
+  <div class="item" style="border:2px solid #ffdf82;background:#1e1e36">
+   <div style="text-align:center;border-bottom:1px dashed #ffffff44;padding-bottom:6px;margin-bottom:6px">
+    <b style="color:#fde047;font-size:14px">[ 공식 신분 및 재직 확인서 ]</b><br>
+    <small style="color:#94a3b8">발급번호: HL-${game.day}09-${game.level}82</small>
+   </div>
+   <p>👤 성명: <b>${game.name}</b> (${game.gender==='F'?'여성':'남성'} / ${game.age}세)</p>
+   <p>🏠 거주지: <b>${HOUSES[game.houseTier].name}</b></p>
+   <p>💼 공식 직업: <b>${game.employedJob ? game.employedJob.title + ' (' + game.employedJob.dept + ')' : '미취업 (구직 가능)'}</b></p>
+   <p>💰 보유 자산: <b>${game.coins} 코인</b> (주식 평가액: ${stockTotal} 코인)</p>
+   <div style="text-align:right;color:#f87171;font-weight:bold;margin-top:4px">💮 HEALTHY TOWN 시장 직인</div>
+  </div>
+  <div class="item" style="border:2px solid #4ade80;background:#142824">
+   <div style="text-align:center;border-bottom:1px dashed #ffffff44;padding-bottom:6px;margin-bottom:6px">
+    <b style="color:#4ade80;font-size:14px">[ 공식 건강검진 판정 확인서 ]</b>
+   </div>
+   <p>❤️ 체력 지수: <b>${game.health}%</b> · 💧 수분 지수: <b>${game.water}%</b></p>
+   <p>⚖️ 체중 / BMI: <b>${game.weight.toFixed(1)}kg</b> (BMI ${bmi})</p>
+   <p>🔥 누적 운동 소모량: <b>${game.totalExerciseKcal} kcal</b> (${(game.totalExerciseJ/1000).toFixed(0)} kJ)</p>
+   <p>🩺 종합 판정: <b style="color:#fde047">${healthGrade}</b></p>
+  </div>
+  <button style="width:100%;margin-top:6px;background:#cbd5e1" onclick="closeModal()">확인서 닫기</button>`;
+ m.style.display='flex';
+}
+
+function orderDelivery(i){
+ if(game.location==='수영장'){log("🏊 수영장에서는 배달 음식을 주문할 수 없어요!");return;}
+ const d=DELIVERIES[i];
+ if(game.coins<d.price){log("배달 비용이 부족해요!");return;}
+ game.coins-=d.price;game.eatenKcal+=d.kcal;game.health=Math.min(100,game.health+d.health);
+ log(`🛵 [${d.name}] 도착! 맛있게 먹었어요 (+${d.kcal} kcal)`);
+ update();closeModal();
+}
+
+function applyJob(i){
+ const c=CAREERS[i];
+ if(game.level<c.reqLevel){log(`📋 레벨 ${c.reqLevel} 이상이어야 면접에 지원할 수 있어요!`);return;}
+ game.employedJob=c;
+ playTone([523,659,784,1046],0.08);
+ log(`🎉 축하합니다! [${c.title}] 면접에 최종 합격해 공식 재직 확인서가 발급되었어요!`);
+ update();
+ openOfficialDocs();
+}
+
+function closeModal(){ document.getElementById('modal').style.display='none'; }
+
+// 컴퓨터 블록 쌓기 미니게임
+let blockState={running:false,score:0,barX:20,barW:60,dir:1,stack:[]};
+function openBlockGame(){
+ const m=document.getElementById('modal');
+ blockState={running:true,score:0,barX:20,barW:60,dir:1.6,stack:[{x:40,w:60,y:135,col:'#38bdf8'}]};
+ document.getElementById('modalBox').innerHTML=`
+  <h2 style="color:#ffdf82">🧱 블록 타워 쌓기 게임</h2>
+  <p style="font-size:12px">타이밍에 맞춰 [블록 놓기!]를 눌러 높이 쌓아보세요!</p>
+  <canvas id="blockCanvas" width="160" height="150" style="width:100%;height:220px;background:#0f172a;border-radius:8px;display:block"></canvas>
+  <button style="width:100%;margin-top:8px;font-size:14px" onclick="dropBlock()">⬇️ 블록 놓기!</button>
+  <button style="width:100%;margin-top:6px;background:#cbd5e1" onclick="blockState.running=false;closeModal()">게임 종료</button>`;
+ m.style.display='flex';
+ requestAnimationFrame(loopBlockGame);
+}
+
+function dropBlock(){
+ if(!blockState.running) return;
+ const top=blockState.stack[blockState.stack.length-1];
+ const left=Math.max(top.x, blockState.barX);
+ const right=Math.min(top.x+top.w, blockState.barX+blockState.barW);
+ const overlap=right-left;
+ if(overlap<=2){
+  blockState.running=false;
+  const reward=blockState.score*10;
+  game.coins+=reward;
+  log(`🧱 블록 게임 종료! ${blockState.score}층 달성 (+${reward} 코인)`);
+  update();
+  return;
+ }
+ blockState.score++;
+ blockState.barW=overlap;
+ const cols=['#f43f5e','#f59e0b','#10b981','#3b82f6','#a855f7'];
+ blockState.stack.push({x:left,w:overlap,y:Math.max(20,135-blockState.stack.length*12),col:cols[blockState.score%cols.length]});
+}
+
+function loopBlockGame(){
+ if(!blockState.running) return;
+ const cv=document.getElementById('blockCanvas');
+ if(!cv) return;
+ const g=cv.getContext('2d');
+ g.clearRect(0,0,160,150);
+ blockState.barX+=blockState.dir;
+ if(blockState.barX<=5 || blockState.barX+blockState.barW>=155) blockState.dir*=-1;
+ blockState.stack.forEach(b=>{g.fillStyle=b.col;g.fillRect(b.x,b.y,b.w,10);});
+ g.fillStyle='#fde047';
+ g.fillRect(blockState.barX,14,blockState.barW,10);
+ requestAnimationFrame(loopBlockGame);
+}
+
+// 캔버스 픽셀 아트 렌더링 유틸리티
+const canvas=document.getElementById('scene');
+const ctx=canvas.getContext('2d');
+let tick=0;
+
+function drawRect(g,x,y,w,h,c){
+ g.fillStyle=c;
+ g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));
+}
+
+function drawSeasonTree(g, tx, ty, seasonIdx){
+ // 나무 기둥
+ drawRect(g, tx-2, ty-14, 4, 14, '#6f4518');
+ if(seasonIdx===0){
+  // 봄 벚꽃나무
+  drawRect(g, tx-9, ty-25, 18, 12, '#ffafcc');
+  drawRect(g, tx-6, ty-29, 12, 5, '#ffc8dd');
+ } else if(seasonIdx===1){
+  // 여름 푸른 나무
+  drawRect(g, tx-9, ty-25, 18, 12, '#2b9348');
+  drawRect(g, tx-6, ty-29, 12, 5, '#55a630');
+ } else if(seasonIdx===2){
+  // 가을 단풍나무
+  drawRect(g, tx-9, ty-25, 18, 12, '#f97316');
+  drawRect(g, tx-6, ty-29, 12, 5, '#ef4444');
+ } else {
+  // 겨울 눈 덮인 나뭇가지
+  drawRect(g, tx-7, ty-21, 14, 3, '#cbd5e1');
+  drawRect(g, tx-5, ty-25, 10, 3, '#ffffff');
+ }
+}
+
+function drawWaterTexture(g, x, y, w, h, isPool){
+ drawRect(g, x, y, w, h, isPool ? '#0ea5e9' : '#38bdf8');
+ // 타일 격자 & 반짝이는 물결 윤슬
+ for(let r=y+3; r<y+h; r+=6){
+  const shift = Math.sin(tick*0.07 + r)*2;
+  drawRect(g, x+2+shift, r, w-6, 1, '#bae6fd88');
+  if(isPool){
+   drawRect(g, x+4, r+2, w-8, 1, '#0284c755');
+  }
+ }
+ if(isPool){
+  // 수영장 레인 부표
+  for(let bx=x+6; bx<x+w-6; bx+=8){
+   drawRect(g, bx, y+13, 4, 2, (bx%16===0)?'#ef4444':'#facc15');
+  }
+ }
+}
+
+function drawStreetNPC(g, npc){
+ const bob = Math.abs(Math.sin(tick*0.1 + npc.x))*1.5;
+ const x = npc.x - game.camX;
+ if(x < -12 || x > 172) return;
+ drawRect(g, x-2, npc.y-3, 2, 4, '#1e293b');
+ drawRect(g, x+1, npc.y-3, 2, 4, '#1e293b');
+ drawRect(g, x-3, npc.y-10-bob, 7, 7, npc.shirt);
+ drawRect(g, x-3, npc.y-16-bob, 7, 6, npc.skin);
+ drawRect(g, x-3, npc.y-18-bob, 7, 2, npc.hair);
+}
+
+function drawStreetCar(g, car){
+ const x = car.x - game.camX;
+ if(x < -30 || x > 190) return;
+ if(car.type==='bus'){
+  drawRect(g, x, car.y-10, 24, 10, car.color);
+  drawRect(g, x+2, car.y-8, 4, 4, '#e0f2fe');
+  drawRect(g, x+8, car.y-8, 4, 4, '#e0f2fe');
+  drawRect(g, x+14, car.y-8, 4, 4, '#e0f2fe');
+  drawRect(g, x+3, car.y, 4, 3, '#1e293b');
+  drawRect(g, x+17, car.y, 4, 3, '#1e293b');
+ } else {
+  drawRect(g, x+3, car.y-9, 10, 4, car.color);
+  drawRect(g, x, car.y-5, 16, 5, car.color);
+  drawRect(g, x+4, car.y-8, 8, 3, '#e0f2fe');
+  drawRect(g, x+2, car.y, 3, 2, '#1e293b');
+  drawRect(g, x+11, car.y, 3, 2, '#1e293b');
+ }
+}
+
+function drawPet(g, px, py){
+ if(!game.pet) return;
+ const hop = Math.abs(Math.sin(tick*0.14))*1.8;
+ const p = game.pet;
+ if(p.id==='dog'){
+  drawRect(g, px-5, py-6-hop, 9, 5, p.color);
+  drawRect(g, px+2, py-9-hop, 5, 5, p.color);
+  drawRect(g, px+5, py-8-hop, 1.5, 1.5, '#1e293b');
+  drawRect(g, px-7, py-7-hop, 2, 2, p.color);
+ } else if(p.id==='cat'){
+  drawRect(g, px-4, py-6-hop, 8, 5, p.color);
+  drawRect(g, px+1, py-9-hop, 5, 4, p.color);
+  drawRect(g, px+1, py-11-hop, 1.5, 2, p.color);
+  drawRect(g, px+4, py-11-hop, 1.5, 2, p.color);
+ } else if(p.id==='parrot'){
+  const fly = Math.sin(tick*0.2)*2.5;
+  drawRect(g, px-2, py-15+fly, 5, 6, '#ef4444');
+  drawRect(g, px-1, py-13+fly, 3, 3, '#3b82f6');
+  drawRect(g, px+3, py-14+fly, 2, 2, '#facc15');
+ } else if(p.id==='lizard'){
+  drawRect(g, px-6, py-3, 10, 3, '#4ade80');
+  drawRect(g, px-9, py-2, 4, 1.5, '#22c55e');
+  drawRect(g, px+3, py-4, 3, 2, '#15803d');
+ }
+}
+
+function drawPartner(g, cx, cy){
+ if(!game.partner || !game.partner.dating) return;
+ if(game.location!=='집' && game.location!=='공원') return;
+ const px = cx + 16;
+ const py = cy;
+ const pt = game.partner;
+ drawRect(g, px-3, py-6, 2, 6, '#1e293b');
+ drawRect(g, px+1, py-6, 2, 6, '#1e293b');
+ drawRect(g, px-4, py-14, 8, 8, pt.shirt);
+ drawRect(g, px-4, py-21, 8, 7, pt.skin);
+ drawRect(g, px-4, py-23, 8, 3, pt.hair);
+ // 머리 위 하트
+ const beat = Math.sin(tick*0.15)*1.5;
+ drawRect(g, px-1, py-28+beat, 3, 3, '#ff4d6d');
+}
+
+function drawCharacter(g, cx, cy){
+ const inPool = game.location === '수영장';
+ const isEating = game.actionState === 'eat';
+ const isStoreJob = game.actionState === 'store_job';
+ const isBungeoJob = game.actionState === 'bungeo';
+ const isSantaJob = game.actionState === 'santa';
+ const eatChew = isEating ? Math.sin(tick*0.55) : 0;
+ const bob = isEating ? Math.abs(eatChew)*1.4 : Math.sin(tick*0.12)*1.2;
+
+ const outfitColors = [
+  game.gender==='F'?'#ff8fab':'#4cc9f0',
+  '#f94144', '#43aa8b', '#f8f9fa', '#ffb703'
+ ];
+ let shirtCol = outfitColors[game.outfitIdx] || outfitColors[0];
+ if(isSantaJob) shirtCol = '#dc2626';
+ else if(isStoreJob) shirtCol = '#16a34a';
+ else if(isBungeoJob) shirtCol = '#ea580c';
+
+ const hairCol = game.gender==='F'?'#4a2c2a':'#1d1e2c';
+
+ // 수영장에 있을 때는 몸의 반(상체와 얼굴)만 보이고 하체는 수면 아래로 잠김
+ if(!inPool){
+  const legSwing = (game.actionState==='walk'||game.actionState==='run') ? Math.sin(tick*0.18)*2.0 : 0;
+  drawRect(g, cx-4, cy-7+legSwing, 3, 7, '#2b2d42');
+  drawRect(g, cx+1, cy-7-legSwing, 3, 7, '#2b2d42');
+  drawRect(g, cx-5, cy-1+legSwing, 4, 2, '#ffffff');
+  drawRect(g, cx+1, cy-1-legSwing, 4, 2, '#ffffff');
+ }
+
+ // 상체 (수영장에서는 물에 반쯤 잠긴 높이로 렌더링)
+ const bodyY = inPool ? cy-10+bob : cy-16+bob;
+ const bodyH = inPool ? 7 : 9;
+ drawRect(g, cx-5, bodyY, 10, bodyH, shirtCol);
+
+ // 편의점 알바 시 노란 앞치마 띠, 산타 알바 시 흰색 털 벨트
+ if(isStoreJob){
+  drawRect(g, cx-3, bodyY+2, 6, 6, '#facc15');
+ } else if(isSantaJob){
+  drawRect(g, cx-5, bodyY+6, 10, 2, '#1e293b');
+  drawRect(g, cx-1.5, bodyY+6, 3, 2, '#facc15');
+ }
+
+ // 양팔 애니메이션 (먹을 때 음식을 입으로 가져가는 모션 / 알바 모션)
+ if(isEating){
+  const liftArm = Math.sin(tick*0.45)*2.5;
+  drawRect(g, cx-7, bodyY+1, 2, 5, game.skin);
+  drawRect(g, cx+5, bodyY-2+liftArm, 2, 5, game.skin);
+  // 손에 들린 맛있는 음식 아이콘
+  drawRect(g, cx+4, bodyY-5+liftArm, 4, 4, '#fb923c');
+  drawRect(g, cx+5, bodyY-6+liftArm, 2, 1.5, '#22c55e');
+ } else if(isStoreJob || isBungeoJob){
+  const workWave = Math.sin(tick*0.45)*3.5;
+  drawRect(g, cx-7, bodyY+workWave*0.4, 2, 5, game.skin);
+  drawRect(g, cx+5, bodyY-workWave*0.4, 2, 5, game.skin);
+  if(isStoreJob){
+   // 바코드 스캐너 붉은 레이저 빔 이펙트
+   if(Math.floor(tick/6)%2===0){
+    drawRect(g, cx+7, bodyY-1, 8, 1.5, '#ef4444');
+    drawRect(g, cx+13, bodyY-3, 3, 5, '#fca5a588');
+   }
+  }
+ } else {
+  const armWave = inPool ? Math.sin(tick*0.28)*4 : (game.actionState==='lift' ? -6 : 0);
+  drawRect(g, cx-7, bodyY+armWave*0.3, 2, 5, game.skin);
+  drawRect(g, cx+5, bodyY-armWave*0.3, 2, 5, game.skin);
+ }
+
+ // 얼굴
+ const headY = bodyY - 8;
+ drawRect(g, cx-5, headY, 10, 8, game.skin);
+
+ // 양쪽 눈 (먹을 때는 행복한 반달 눈웃음 ^ ^)
+ if(isEating && eatChew > 0){
+  drawRect(g, cx-3.5, headY+2.5, 2, 1, '#1d1e2c');
+  drawRect(g, cx+1.5, headY+2.5, 2, 1, '#1d1e2c');
+  // 발그레 볼터치
+  drawRect(g, cx-4.5, headY+4.5, 2, 1.5, '#fb7185');
+  drawRect(g, cx+2.5, headY+4.5, 2, 1.5, '#fb7185');
+ } else {
+  drawRect(g, cx-3, headY+3, 1.5, 1.5, '#1d1e2c');
+  drawRect(g, cx+2, headY+3, 1.5, 1.5, '#1d1e2c');
+ }
+
+ // 먹을 때 냠냠 입 벌리고 씹는 애니메이션
+ if(isEating){
+  if(eatChew > 0){
+   drawRect(g, cx-1.5, headY+5, 3, 2.5, '#e11d48');
+  } else {
+   drawRect(g, cx-1, headY+5.5, 2, 1, '#9f1239');
+  }
+ }
+
+ // 안경 / 선글라스
+ if(game.glasses==='round' || game.glasses==='square'){
+  drawRect(g, cx-4, headY+2, 3.5, 3, '#1e293b88');
+  drawRect(g, cx+1, headY+2, 3.5, 3, '#1e293b88');
+ } else if(game.glasses==='sun'){
+  drawRect(g, cx-4, headY+2, 3.5, 3, '#0f172a');
+  drawRect(g, cx+1, headY+2, 3.5, 3, '#0f172a');
+ }
+
+ // 산타 수염 & 산타 모자 이펙트
+ if(isSantaJob){
+  drawRect(g, cx-4, headY+6, 8, 4, '#ffffff');
+  drawRect(g, cx-6, headY-3, 12, 2.5, '#ffffff');
+  drawRect(g, cx-4, headY-6, 8, 3, '#dc2626');
+  drawRect(g, cx+3, headY-6, 2.5, 2.5, '#ffffff');
+  // 반짝이는 겨울 눈꽃·별빛 이펙트
+  const sparkY = Math.sin(tick*0.2)*3;
+  drawRect(g, cx-11, headY-4+sparkY, 2, 2, '#fde047');
+  drawRect(g, cx+10, headY-2-sparkY, 2, 2, '#bae6fd');
+ } else {
+  // 머리카락
+  drawRect(g, cx-6, headY-2, 12, 3, hairCol);
+  if(game.gender==='F' || game.hairStyle===1 || game.hairStyle===3){
+   drawRect(g, cx-6, headY, 2, 7, hairCol);
+   drawRect(g, cx+4, headY, 2, 7, hairCol);
+  }
+ }
+
+ // 겨울 야외 머리 위 눈 쌓임 효과
+ if(SEASONS[game.seasonIdx].name==='겨울' && ['거리','공원','공항','항구'].includes(game.location) && !isSantaJob){
+  drawRect(g, cx-4, headY-3, 8, 1.5, '#ffffff');
+ }
+
+ // 수영장 수면 반짝임 테두리 (허리 부근)
+ if(inPool){
+  drawRect(g, cx-7, cy-3, 14, 1.5, '#e0f2fe');
+ }
+}
+
+function drawScene(){
+ tick++;
+ const s = SEASONS[game.seasonIdx];
+ const t = getTimePhase();
+ ctx.clearRect(0, 0, 160, 110);
+
+ // 카메라 추적 (거리에서는 캐릭터를 따라 부드럽게 이동)
+ if(game.location === '거리'){
+  const targetCam = Math.max(0, Math.min(320, game.charX - 80));
+  game.camX += (targetCam - game.camX) * 0.15;
+ } else {
+  game.camX = 0;
+ }
+
+ if(game.location === '집'){
+  const h = HOUSES[game.houseTier];
+  const it = INTERIORS[game.interiorIdx];
+  drawRect(ctx, 0, 0, 160, 62, h.wall);
+  drawRect(ctx, 0, 62, 160, 48, h.floor);
+  // 창문
+  drawRect(ctx, 18, 14, 28, 22, t.sky);
+  drawRect(ctx, 18, 14, 28, 22, '#ffffff00');
+  // 창가 화분
+  if(game.plant){
+   drawRect(ctx, 28, 30, 8, 6, '#b45309');
+   const gh = Math.max(2, Math.round(game.plant.growth/12));
+   drawRect(ctx, 31, 30-gh, 2, gh, '#16a34a');
+   if(game.plant.growth>=80) drawRect(ctx, 30, 29-gh, 4, 3, game.plant.fruitCol);
+  }
+  // 방 컴퓨터 책상
+  drawRect(ctx, 58, 42, 26, 18, it.accent);
+  drawRect(ctx, 64, 30, 14, 11, '#1e293b');
+  drawRect(ctx, 66, 32, 10, 7, '#38bdf8');
+  // TV
+  const ch = TV_CHANNELS[game.tvChannel];
+  drawRect(ctx, 96, 22, 24, 16, '#1e293b');
+  drawRect(ctx, 98, 24, 20, 12, game.tvOn ? ch.bg : '#090d16');
+  // 오른쪽 현관문 (밖으로 나가면 거리로 이동)
+  drawRect(ctx, 140, 24, 16, 38, '#78350f');
+  drawRect(ctx, 143, 42, 2, 2, '#facc15');
+  ctx.fillStyle='#ffffff';ctx.font='6px monospace';ctx.fillText('OUT→',139,21);
+ } else if(game.location === '거리'){
+  // 하늘
+  drawRect(ctx, 0, 0, 160, 50, t.sky);
+  // 인도 (도로의 위쪽 절반)
+  drawRect(ctx, 0, 50, 160, 24, '#cbd5e1');
+  // 차도 (도로의 아래쪽 절반)
+  drawRect(ctx, 0, 74, 160, 36, '#334155');
+  // 차선 중앙선
+  for(let lx = -(Math.floor(game.camX)%24); lx < 160; lx += 24){
+   drawRect(ctx, lx, 91, 12, 2, '#facc15');
+  }
+  // 건물 및 지붕 위 간판
+  STREET_BUILDINGS.forEach(b => {
+   const bx = b.x - game.camX;
+   if(bx < -36 || bx > 196) return;
+   drawRect(ctx, bx-16, 20, 32, 30, b.color);
+   // 밤에는 창문 불빛 점등
+   drawRect(ctx, bx-11, 26, 6, 6, t.isNight ? '#fde047' : '#e0f2fe');
+   drawRect(ctx, bx+5, 26, 6, 6, t.isNight ? '#fde047' : '#e0f2fe');
+   // 문
+   drawRect(ctx, bx-4, 38, 8, 12, '#1e293b');
+   // 건물 위 이름 간판
+   drawRect(ctx, bx-17, 10, 34, 9, '#fef08a');
+   ctx.fillStyle='#1e293b';ctx.font='bold 6px sans-serif';
+   ctx.fillText(b.label, bx-15, 17);
+  });
+  // 거리 사계절 가로수 식생 (공원 식생 시스템과 동일)
+  [72, 144, 216, 288, 360, 424].forEach(tx => {
+   const sx = tx - game.camX;
+   if(sx > -15 && sx < 175) drawSeasonTree(ctx, sx, 54, game.seasonIdx);
+  });
+  // 걷는 시민 NPC 업데이트 및 그리기
+  STREET_NPCS.forEach(npc => {
+   npc.x += npc.dir * npc.speed;
+   if(npc.x < 25 || npc.x > 455) npc.dir *= -1;
+   drawStreetNPC(ctx, npc);
+  });
+  // 차도 주행 자동차 업데이트 및 그리기
+  STREET_CARS.forEach(car => {
+   car.x += car.dir * car.speed;
+   if(car.x > 500) car.x = -25;
+   if(car.x < -30) car.x = 495;
+   drawStreetCar(ctx, car);
+  });
+ } else if(game.location === '공원'){
+  drawRect(ctx, 0, 0, 160, 48, t.sky);
+  drawRect(ctx, 0, 48, 160, 62, s.ground);
+  // 호수 물/빙판 텍스처
+  if(s.name==='겨울'){
+   drawRect(ctx, 20, 74, 120, 28, '#e0f2fe');
+   drawRect(ctx, 32, 80, 30, 1, '#ffffff');
+  } else {
+   drawWaterTexture(ctx, 20, 74, 120, 28, false);
+  }
+  // 공원 사계절 식생 나무
+  [24, 58, 105, 138].forEach(tx => drawSeasonTree(ctx, tx, 56, game.seasonIdx));
+  // 겨울 붕어빵 알바 중일 때 붕어빵 포장마차 & 따끈한 김 이펙트
+  if(s.name==='겨울' && game.actionState==='bungeo'){
+   drawRect(ctx, 18, 42, 22, 16, '#b45309');
+   drawRect(ctx, 16, 38, 26, 4, '#ef4444');
+   drawRect(ctx, 22, 46, 5, 3, '#f59e0b');
+   drawRect(ctx, 29, 46, 5, 3, '#f59e0b');
+   const steam = (tick%16)*0.4;
+   drawRect(ctx, 24, 34-steam, 2, 2, '#ffffffcc');
+   drawRect(ctx, 31, 32-steam, 2, 2, '#ffffffcc');
+  }
+ } else if(game.location === '헬스장'){
+  drawRect(ctx, 0, 0, 160, 62, '#e2e8f0');
+  drawRect(ctx, 0, 62, 160, 48, '#475569');
+  // 대형 거울 (계절 이펙트 반사)
+  drawRect(ctx, 18, 10, 124, 38, s.sky);
+  drawRect(ctx, 18, 36, 124, 12, s.ground);
+  drawSeasonTree(ctx, 40, 38, game.seasonIdx);
+  drawSeasonTree(ctx, 120, 38, game.seasonIdx);
+  // 기구 1: 러닝머신
+  drawRect(ctx, 24, 56, 24, 6, '#1e293b');
+  drawRect(ctx, 44, 42, 3, 15, '#94a3b8');
+  // 기구 2: 실내 사이클
+  drawRect(ctx, 62, 54, 16, 8, '#ef4444');
+  drawRect(ctx, 68, 45, 3, 10, '#cbd5e1');
+  // 기구 3: 핑크 짐볼
+  drawRect(ctx, 98, 52, 12, 10, '#f472b6');
+  // 기구 4: 바벨 랙
+  drawRect(ctx, 126, 44, 16, 2, '#94a3b8');
+  drawRect(ctx, 124, 41, 3, 8, '#0f172a');
+  drawRect(ctx, 141, 41, 3, 8, '#0f172a');
+ } else if(game.location === '수영장'){
+  drawRect(ctx, 0, 0, 160, 44, '#bae6fd');
+  drawWaterTexture(ctx, 0, 44, 160, 66, true);
+ } else if(game.location === '편의점'){
+  // 편의점 벽면과 타일 바닥
+  drawRect(ctx, 0, 0, 160, 58, '#fef3c7');
+  drawRect(ctx, 0, 58, 160, 52, '#e2e8f0');
+  // 상단 24시 편의점 포인트 띠 (초록/주황)
+  drawRect(ctx, 0, 4, 160, 4, '#16a34a');
+  drawRect(ctx, 0, 8, 160, 3, '#f97316');
+  // 왼쪽 유리 음료 냉장 매대
+  drawRect(ctx, 8, 16, 36, 40, '#0284c7');
+  drawRect(ctx, 11, 19, 30, 34, '#bae6fd');
+  for(let row=23; row<=45; row+=10){
+   drawRect(ctx, 11, row+6, 30, 1.5, '#334155');
+   drawRect(ctx, 13, row, 4, 6, '#ef4444');
+   drawRect(ctx, 19, row, 4, 6, '#22c55e');
+   drawRect(ctx, 25, row, 4, 6, '#facc15');
+   drawRect(ctx, 31, row, 4, 6, '#3b82f6');
+  }
+  // 중앙 삼각김밥 · 도시락 · 스낵 진열 매대 2단
+  drawRect(ctx, 50, 22, 54, 34, '#78350f');
+  drawRect(ctx, 52, 24, 50, 30, '#fef9c3');
+  for(let sy=28; sy<=44; sy+=8){
+   drawRect(ctx, 52, sy+5, 50, 1.5, '#92400e');
+   for(let sx=55; sx<=95; sx+=10){
+    drawRect(ctx, sx, sy, 6, 5, (sx%20===5)?'#fb923c':'#f43f5e');
+   }
+  }
+  // 오른쪽 계산대 카운터 & 포스기
+  drawRect(ctx, 112, 36, 40, 22, '#15803d');
+  drawRect(ctx, 110, 34, 44, 3, '#facc15');
+  drawRect(ctx, 122, 25, 12, 9, '#1e293b');
+  drawRect(ctx, 124, 27, 8, 5, '#38bdf8');
+ } else {
+  drawRect(ctx, 0, 0, 160, 52, t.sky);
+  drawRect(ctx, 0, 52, 160, 58, '#94a3b8');
+ }
+
+ // 캐릭터, 연인, 펫 그리기
+ const renderX = game.charX - game.camX;
+ drawPartner(ctx, renderX, game.charY);
+ drawCharacter(ctx, renderX, game.charY);
+ drawPet(ctx, renderX - 14, game.charY);
+
+ // 파티클
+ for(let i=particles.length-1; i>=0; i--){
+  const p=particles[i];
+  p.x+=p.vx;p.y+=p.vy;p.life--;
+  ctx.fillStyle=p.color;
+  ctx.fillRect(p.x-game.camX, p.y, 2, 2);
+  if(p.text){ ctx.font='6px sans-serif'; ctx.fillText(p.text, p.x-game.camX-10, p.y-2); }
+  if(p.life<=0) particles.splice(i,1);
+ }
+
+ if(game.actionTimer>0){
+  game.actionTimer--;
+  if(game.actionTimer===0) game.actionState='idle';
+ }
+}
+
+function loop(){
+ try{ drawScene(); }catch(e){}
+ requestAnimationFrame(loop);
+}
+
+window.onload = function(){
+ updateCustomPreview();
+ update();
+ renderHomePanel();
+ loop();
+};
+</script>
+</body>
+</html>
